@@ -1,0 +1,305 @@
+# RecipeBank 1.0 – työskentelyohjeet ja eteneminen
+
+Päivitetty 14.11.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
+Codexin että muiden tätä tiedostoa lukevien tekoälyavustajien kanssa. Jos avustaja
+ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen työtä.
+
+## Tavoite ja rajaus
+
+Kehittäjä haluaa oppia ohjelmistokehitystä toteuttamalla asiat mahdollisimman
+itsenäisesti. Tavoitteena on julkaista pieni, oikeille käyttäjille soveltuva
+RecipeBank 1.0 ennen 1.1.2027. Toteutusta jatketaan Clauden kanssa joulukuun
+alussa. Käyttäjä päätti 14.11.2026 aloittaa toteutuksen alusta. Vanha koodi ja
+paikallinen Git-historia poistetaan; säilytetään kansiorakenne, ignore-säännöt
+ja tämä ohje. Älä palauta vanhaa toteutusta tai aloita sen korjauslistasta.
+
+Suunnitteluoletus on henkilökohtainen reseptipankki: käyttäjä näkee ja käsittelee
+vain omia reseptejään. Varmista oletus käyttäjän kanssa ennen käyttöoikeuksien
+toteutusta, jos keskustelussa ei ole vielä päätetty asiasta.
+
+Version 1.0 tavoitteet:
+
+- Rekisteröityminen, kirjautuminen ja uloskirjautuminen.
+- Omien reseptien listaus, tarkastelu, lisäys, muokkaus ja poisto.
+- Reseptien pysyvä tallennus ja käyttäjäkohtaiset käyttöoikeudet.
+- Yksinkertainen nimihaku, puhelimella toimiva käyttöliittymä sekä lataus- ja virhetilat.
+- Keskeisten toimintojen automaattiset testit, CI ja verkkojulkaisu.
+
+Kuvat, reseptien tuonti verkkosivuilta, julkinen jakaminen, kommentit, arvostelut,
+ateriasuunnittelu ja Docker jätetään myöhemmäksi. Jos aikataulu kiristyy, karsi
+ensin hakua ja ulkoasun viimeistelyä. Älä karsi tiedon pysyvyyttä tai käyttöoikeuksia.
+
+## Avustajan toimintatapa
+
+1. Lue tämä tiedosto ja kyseiseen tehtävään liittyvä nykyinen koodi. Tarkista myös
+   työpuun muutokset; älä ylikirjoita käyttäjän keskeneräistä työtä.
+2. Etene yksi pieni tehtävä kerrallaan. Älä toteuta seuraavia vaiheita automaattisesti.
+3. Oletustapa on opastaminen: kerro tavoite, käsiteltävä tiedosto, keskeinen käsite
+   ja hyväksymisehdot. Anna käyttäjän kokeilla toteutusta itse.
+4. Anna ensin kysymys tai pieni vihje. Näytä valmis ratkaisu tai kirjoita
+   sovelluskoodia vasta käyttäjän pyynnöstä. Käyttäjän nimenomainen toteutuspyyntö
+   riittää; älä pyydä siihen uutta vahvistusta.
+5. Selitä tekniset ratkaisut suomeksi ja käytännön esimerkein. Kerro, miksi
+   ratkaisu tarvitaan ja miten toiminta voidaan todentaa. Älä tee turhia abstraktioita.
+6. Katselmoi käyttäjän ratkaisu: mikä toimii, mikä vaatii korjauksen ja miksi.
+   Älä laajenna katselmointia pyytämättömäksi refaktoroinniksi.
+7. Varmista tehtävän hyväksymisehdot sopivalla tarkistuksella. Kerro erikseen,
+   mitä tarkistit ja mitä jäi tarkistamatta. Lint ei todista sovelluksen toimivan.
+8. Päivitä tämän tiedoston tilanne ja merkitse tehtävä tehdyksi vasta, kun
+   hyväksymisehdot on todettu täyttyviksi. Kirjaa keskeneräisestä työstä jatkokohta.
+9. Ehdota pientä, kuvaavaa Git-committia. Älä tee committia tai julkaise ilman pyyntöä.
+
+Älä lisää uutta kirjastoa vain varmuuden vuoksi. Suosi nykyiseen rakenteeseen
+sopivia ratkaisuja. Opetustilassa pysähtyminen käyttäjän omaa toteutusta varten
+on tarkoituksellista, ei syy tehdä koko vaihetta hänen puolestaan.
+
+## Branchit ja commitit
+
+- Alusta uusi Git-repositorio `main`-branchilla vastaavassa aloitustehtävässä.
+  Ensimmäinen commit sisältää säilytetyn pohjan, ja se tehdään käyttäjän pyynnöstä.
+  Älä liitä vanhaa etärepositoriota tai käytä force pushia automaattisesti.
+- Jokainen ominaisuus tehdään omassa branchissaan. Myös erilliset bugikorjaukset
+  ja ylläpitotehtävät saavat oman branchin. Älä kehitä suoraan `main`-branchissa.
+- Käytä pieniä englanninkielisiä nimiä: `feat/recipe-editing`,
+  `fix/recipe-deletion`, `chore/git-hygiene` tai `docs/setup-guide`.
+- Luo branch ajan tasalla olevasta `main`-branchista ennen tehtävän muutoksia.
+  Tarkista ensin työpuu; älä siirrä aiemman tehtävän keskeneräisiä muutoksia
+  huomaamatta uuteen tehtävään. Älä hävitä muutoksia tai vaihda pohjaa väkisin.
+- Pidä branch yhdessä asiakokonaisuudessa. Yksi ominaisuus voi sisältää useita
+  pieniä committeja, myös siihen liittyvät testit ja dokumentoinnin.
+- Käytä commit-viesteissä kaavaa `type(scope): description`.
+  Kirjoita kuvaus englanniksi käskymuodossa, lyhyesti ja konkreettisesti.
+  Scope kertoo osan, esimerkiksi `recipes`, `auth`, `frontend`, `repo` tai `docs`.
+- Tyypit: `feat` uusi ominaisuus, `fix` bugikorjaus, `refactor` rakenteen muutos
+  ilman toiminnan muutosta, `test` testit, `docs` dokumentaatio, `ci` automaatio
+  ja `chore` ylläpito tai riippuvuudet.
+- Esimerkkejä: `fix(recipes): persist deletion in memory`,
+  `feat(auth): add login form`, `chore(repo): stop tracking node_modules` ja
+  `docs(planning): define incremental development workflow`.
+- Vältä viestejä kuten `update`, `fix stuff` tai `changes`. Tarkista ennen
+  committia sekä tavallinen että staged-diff ja lisää vain tehtävään kuuluvat
+  tiedostot. Älä käytä sokeasti `git add .`.
+- Älä lisää `node_modules`-hakemistoja, buildeja, lokeja tai oikeita `.env`-tiedostoja
+  Gitiin. Säilytä pakettimääritykset ja lukitustiedostot seurannassa.
+- Ehdota valmiista branchista pull requestia `main`-branchiin. Commit, push,
+  pull requestin luominen ja yhdistäminen tehdään käyttäjän pyynnöstä.
+
+## Lähtötilanne ja tekniset valinnat
+
+Projekti on tyhjennetty käyttäjän pyynnöstä uutta aloitusta varten. Säilytetty rakenne:
+
+```text
+RecipeBank/
+├── .gitignore
+├── AGENTS.md
+├── Frontend/
+│   ├── .gitignore
+│   ├── public/
+│   └── src/
+│       ├── assets/
+│       ├── components/
+│       └── services/
+└── Backend/
+    ├── .gitignore
+    └── controllers/
+```
+
+Sovelluskoodia, pakettimäärityksiä, asennettuja riippuvuuksia tai Git-repositoriota
+ei vielä ole. Myös vanha paikallinen `.env` poistetaan aloitussiivouksessa.
+GitHubin mahdollista vanhaa repositoriota ei ole muutettu. Tyhjät hakemistot
+säilyvät paikallisesti, mutta Git ei seuraa niitä ilman tiedostoja; lisää tarvittaessa
+`.gitkeep` vain hakemistoihin, jotka halutaan mukaan ensimmäiseen committiin.
+
+Tavoitepino on React + TypeScript + Vite frontendissä ja Node.js + Express +
+TypeScript backendissä. Ota TypeScript käyttöön heti kummankin osan luonnissa.
+MongoDB ja Mongoose lisätään myöhemmin. Testeihin Vitest ja Supertest; frontendin
+käyttäytymistesteihin React Testing Library tarpeen mukaan. GitHub Actions ajaa
+olemassa olevat tarkistukset. Docker tulee vasta ensimmäisen version jälkeen.
+
+Säilytä frontend ja backend samassa repositoriossa erillisinä Node-projekteina.
+Reactin oma tila riittää alkuun. Älä lisää Reduxia, Next.js:ää, monorepotyökaluja
+tai monimutkaista kerrosarkkitehtuuria nykyiseen rajaukseen.
+Asenna kirjastot vasta, kun aktiivinen tehtävä niitä tarvitsee. Tarkista silloin
+niiden nykyiset viralliset asennusohjeet ja Node-yhteensopivuus.
+
+Tailwind CSS lisätään myöhemmin käyttöliittymän viimeistelyvaiheessa (tehtävä 20),
+kun reseptien ydintoiminnot ja käyttäjäoikeudet toimivat. Käytä alkuvaiheessa
+tarvittaessa yksinkertaista CSS:ää. Älä asenna Tailwindia sovelluspohjan mukana.
+
+Ehdotettu reseptimalli: `id`, nimi merkkijonona, ainekset tekstirivien listana,
+valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
+Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
+Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
+
+## Aktiivinen tehtävä: 1 – frontendin pohja ja yksi resepti
+
+**Tila:** aloittamatta. Älä luo sovelluspohjaa tämän suunnitelman perusteella
+ilman käyttäjän toteutuspyyntöä. Oletuksena käyttäjä tekee työn itse.
+
+**Tavoite:** saada React + TypeScript käyntiin ja näyttää yksi itse kirjoitettu
+resepti selaimessa. Ei vielä backendia, verkkopyyntöjä tai tietokantaa.
+
+**Branch:** `chore/frontend-foundation`, kun Gitin pohja on alustettu.
+
+**Opittavat asiat:** npm-projektin rakenne, kehityspalvelin, React-komponentti,
+JSX ja reseptidatan TypeScript-tyyppi.
+
+**Pienet työaskeleet:**
+
+1. Alusta uusi Git-repositorio `main`-branchilla. Tarkista ignore-säännöt.
+   Tee säilytetystä pohjasta ensimmäinen commit vain käyttäjän pyynnöstä,
+   esimerkiksi `chore(repo): initialize clean project foundation`.
+2. Luo tehtävän branch ja ohjaa käyttäjää luomaan Viten React + TypeScript
+   -pohja olemassa olevaan `Frontend`-hakemistoon. Se ei ole täysin tyhjä:
+   älä anna generaattorin hävittää säilytettyä `.gitignore`-tiedostoa tai
+   kansiorakennetta. Käytä tarvittaessa väliaikaista hakemistoa ja siirrä
+   tarpeelliset tiedostot hallitusti. Älä luo sisäkkäistä `Frontend/Frontend`-projektia.
+3. Käynnistä kehityspalvelin ja tunnista, mistä aloituskomponentti renderöidään.
+4. Korvaa mallinäkymä otsikolla RecipeBank ja yhdellä paikallisella reseptillä.
+5. Määrittele reseptille tyyppi. Näytä nimi, aineslista, aika minuutteina ja ohje.
+6. Tarkista näkymä selaimessa sekä lint, TypeScript-tarkistus ja build.
+   Varmista erillinen tyypintarkistus, jos build-skripti ei sitä jo suorita.
+
+**Ensimmäinen vihje:** etsi pohjasta `main.tsx` ja `App.tsx`. Mikä niiden
+vastuun ero on, ja mihin yhden reseptin sisältö kannattaisi ensin sijoittaa?
+
+**Hyväksymisehdot:**
+
+- Frontend käynnistyy dokumentoidulla komennolla.
+- Yksi resepti näkyy kaikkine sovittuine kenttineen.
+- Reseptidata on tyypitetty ilman ongelmia peittävää `any`-tyyppiä.
+- Selainkonsolissa ei ole sovelluksen virheitä ja tarkistukset menevät läpi.
+- Git ei seuraa riippuvuuksia, buildia, lokeja tai oikeita ympäristötiedostoja.
+- Käyttäjä osaa selittää komponentin ja sen käyttämän datan suhteen.
+
+**Commit-ehdotus:** `feat(recipes): display a typed sample recipe`.
+Kirjaa todetut tulokset lokiin ennen seuraavaa tehtävää.
+
+## Rakennusjärjestys pieninä tehtävinä
+
+Tee kustakin kohdasta vuorollaan aktiivinen tehtävä: tavoite, tiedostot,
+opittava asia, branch, vihje ja hyväksymisehdot. Yksi kohta ei tarkoita yhden
+istunnon työmäärää. Jaa sitä tarvittaessa pienemmäksi. Älä suorita koko listaa
+kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä.
+
+### Frontend ilman backendia
+
+- [ ] **1. Pohja ja yksi resepti.** Yllä kuvattu aktiivinen tehtävä.
+- [ ] **2. Reseptilista ja komponentit.** Näytä muutama paikallinen resepti
+  tyypitetystä taulukosta. Erota reseptin esitys komponentiksi ja käytä vakaita
+  ID-avaimia. Valmis, kun lista toimii ja käyttäjä ymmärtää propsit sekä `map`-metodin.
+- [ ] **3. Lisäyslomake ja Reactin tila.** Lisää resepti paikalliseen tilaan.
+  Ainekset ovat tekstirivejä ja aika minuutteja. Näytä syötevirheet. Valmis, kun
+  uusi resepti näkyy listassa; sivun uudelleenlataus saa vielä tyhjentää muutokset.
+
+### Backend ja ensimmäinen kokonainen tietovirta
+
+- [ ] **4. Express + TypeScript -pohja.** Luo `Backend`-projekti, kehitysajo,
+  tyypintarkistus ja tuotannon build/käynnistys. Erota sovellus ja palvelimen
+  käynnistys. Valmis, kun yksinkertainen terveystarkistus palauttaa 200.
+- [ ] **5. Reseptien GET-reitti.** Palauta tyypitetty muistitaulukko osoitteesta
+  `/api/recipes`. Valmis, kun pyyntö palauttaa sovitun rakenteen ja sisältötyypin.
+- [ ] **6. Ensimmäinen rajapintatesti ja CI.** Ota Vitest ja Supertest käyttöön,
+  testaa GET-reitti ja lisää GitHub Actionsiin lint, tyypintarkistukset, testit
+  ja build. Valmis, kun tarkistukset toimivat sekä paikallisesti että GitHubissa.
+- [ ] **7. Frontend hakee backendista.** Lisää palvelumoduuli ja kehitysproxy.
+  Käytä yhtä HTTP-asiakasta (fetch riittää; Axios vain perustellusta syystä).
+  Käsittele lataus, tyhjä lista ja verkkovirhe. Valmis, kun selain näyttää
+  backendin datan ilman renderöinnin aiheuttamaa jatkuvaa hakua.
+- [ ] **8. POST ja palvelimelle tallentava lomake.** Validoi sallittu syöte
+  backendissä ja luo ID palvelimella. Testaa onnistuminen ja virheellinen syöte.
+  Valmis, kun frontend lisää vasta palvelimen palauttaman reseptin eikä tyhjennä
+  lomaketta epäonnistumisen yhteydessä.
+
+### MongoDB ja reseptien ydintoiminnot
+
+- [ ] **9. MongoDB-yhteys.** Lisää Mongoose, ympäristömuuttujat ja salaisuuksista
+  vapaa `.env.example`. Valmis, kun yhteys ja yhteysvirheen käsittely toimivat.
+- [ ] **10. Pysyvä tallennus.** Korvaa muistitaulukko reseptimallilla. Varmista
+  yhtenäinen API:n ID-muoto. Valmis, kun resepti säilyy palvelimen käynnistyksen yli.
+  Siirrä rajapintatestit käyttämään erillistä testitietokantaa.
+- [ ] **11. Reseptin tarkastelu.** Lisää yhden reseptin GET ja sitä vastaava
+  käyttöliittymä. Testaa puuttuva resepti ja virheellinen tunniste.
+- [ ] **12. Muokkaus.** Lisää päivitysreitti, validointi ja esitäytetty lomake.
+  Valmis, kun muutos säilyy uudelleenlatauksessa ja virhe ei hävitä lomaketietoja.
+- [ ] **13. Poisto.** Lisää DELETE ja käyttöliittymän poisto vahvistuksineen.
+  Testaa luonti–poisto–haku-ketju, tuntematon ID ja muiden reseptien säilyminen.
+- [ ] **14. Testijulkaisu.** Dokumentoi asennus, käynnistys ja ympäristömuuttujat
+  README:hen. Julkaise käyttäjän pyynnöstä suojattuun testiympäristöön ilman
+  oikeaa yksityistä käyttäjädataa. Suosi samaa alkuperää frontendille ja API:lle;
+  kehitysproxy ei itsessään ratkaise tuotantoa.
+
+### Käyttäjät ja käyttöoikeudet
+
+- [ ] **15. Käyttäjämalli ja rekisteröityminen.** Tallenna vain tarkoitukseen
+  sopivalla kirjastolla hajautettu salasana. Testaa virheelliset syötteet ja
+  duplikaatit. Älä palauta salasanoja tai niiden hajautuksia API:sta.
+- [ ] **16. Kirjautuminen ja JWT.** Suunnittele säilytys, vanheneminen ja
+  uloskirjautuminen ennen toteutusta. HttpOnly-evästeessä huomioi CSRF.
+  Testaa väärä, puuttuva ja vanhentunut tunniste. Älä väitä uloskirjautumisen
+  mitätöivän tokenia palvelimella ilman erillistä toteutusta.
+- [ ] **17. Reseptin omistajuus.** Johda omistaja varmennetusta kirjautumisesta,
+  älä selaimen antamasta omistajatunnuksesta. Rajaa kaikki reseptireitit
+  omistajaan. Testaa kahden käyttäjän väliset luku- ja muokkausyritykset suoraan
+  API:lla. Päätä, mitä vanhoille omistajattomille testiresepteille tehdään.
+- [ ] **18. Käyttäjätoiminnot frontendissä.** Rekisteröityminen, kirjautuminen,
+  uloskirjautuminen ja vanhentunut istunto. Tyhjennä edellisen käyttäjän data
+  käyttäjää vaihdettaessa. Testaa keskeiset onnistumis- ja virhepolut.
+
+### Pilotti ja 1.0
+
+- [ ] **19. Nimihaku.** Hae vain omista resepteistä ja käsittele tyhjä tulos.
+  Tämän voi jättää myöhemmäksi aikataulun vuoksi.
+- [ ] **20. Tailwind ja käytettävyys.** Tee ensin oma pieni alitehtävä Tailwind
+  CSS:n asentamiselle Vite-frontendiin senhetkisen virallisen ohjeen mukaan
+  (branch `chore/tailwind-setup`). Varmista yhdellä näkyvällä tyylillä, että
+  integraatio toimii ja build onnistuu. Viimeistele sitten reseptilista,
+  reseptinäkymä ja lomakkeet pieninä tehtävinä (esimerkiksi branch
+  `feat/responsive-recipe-ui`). Tarkista puhelinkäyttö, lomakkeiden nimet,
+  näppäimistökäyttö, fokusmerkinnät, kontrasti ja luettavuus sekä onnistumis-
+  ja virhepalautteet. Valmis, kun tyylit toimivat myös tuotantobuildissa ja
+  ydintehtävät onnistuvat puhelimella sekä näppäimistöllä.
+- [ ] **21. Tuotannon perusteet.** HTTPS, salaisuudet, kirjautumisen
+  yritysrajoitus, turvalliset virhevastaukset ja lokit ilman tunnuksia.
+  Varmista tietokannan varmuuskopio ja kokeile sen palautus.
+- [ ] **22. Käyttäjäpilotti.** Muutama käyttäjä lisää, löytää, muokkaa ja poistaa
+  omia reseptejään. Kirjaa ja korjaa ydintoimintojen esteet. Testaa tärkeät
+  käyttäjäpolut tarkoituksenmukaisella tasolla, ei kattavuusprosentin vuoksi.
+- [ ] **23. Julkaisu 1.0.** Tarkistukset vihreinä, README ja tunnetut puutteet
+  ajan tasalla, julkaisu ja paluu edelliseen versioon dokumentoitu.
+  Julkaise käyttäjän pyynnöstä; ei uusia ominaisuuksia viimeisinä päivinä.
+
+## Aikataulun tavoiteikkunat
+
+Tarkista eteneminen viikoittain. Uusi alku lisää pohjatyötä; päivämäärät ovat
+suuntaa antavia, eivät lupaus valmistumisesta. Testejä lisätään jatkuvasti.
+
+| Ajankohta | Tavoite |
+| --- | --- |
+| 14.–30.11.2026 | Rajaus ja valmistelu, haluttaessa frontendin ensimmäiset tehtävät |
+| 1.–6.12.2026 | Frontend, backend, ensimmäinen tietovirta, testit ja CI |
+| 7.–13.12.2026 | MongoDB, reseptien ydintoiminnot ja testijulkaisu |
+| 14.–20.12.2026 | Käyttäjät ja testatut käyttöoikeudet |
+| 21.–27.12.2026 | Käytettävyys ja pieni käyttäjäpilotti |
+| 28.–31.12.2026 | Korjaukset, dokumentointi ja 1.0-julkaisu |
+
+Aiempi 60–100 tunnin arvio on epävarma uuden aloituksen jälkeen. Arvioi jäljellä
+oleva työ uudestaan ensimmäisen toimivan frontend–backend-tietovirran jälkeen.
+Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
+
+## Jatkaminen ja toteumaloki
+
+**Seuraava toimi:** ohjaa käyttäjää tehtävässä 1. Älä rakenna sovellusta valmiiksi
+hänen puolestaan ilman toteutuspyyntöä.
+
+Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
+tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
+tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uutta.
+
+- 14.11.2026: Käyttäjän pyynnöstä uusi alku. Vanha toteutus, paikalliset
+  riippuvuudet, ympäristötiedosto ja paikallinen Git-historia poistettu.
+  Sovelluksen kansiorakenne, kolme `.gitignore`-tiedostoa ja AGENTS.md säilytetty.
+  Rakennusjärjestys uudistettu. Uutta sovellusta tai Git-historiaa ei vielä luotu.
+  Uuden suunnitelman tehtävät 1–23 ovat tekemättä.
+- 14.11.2026: Lisätty käyttäjän pyynnöstä Tailwind CSS tehtävään 20.
+  Tyylikirjasto otetaan käyttöön vasta ydintoimintojen ja käyttäjäoikeuksien jälkeen.
