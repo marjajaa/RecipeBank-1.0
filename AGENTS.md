@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 14.11.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
+Päivitetty 16.11.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
 Codexin että muiden tätä tiedostoa lukevien tekoälyavustajien kanssa. Jos avustaja
 ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen työtä.
 
@@ -133,8 +133,12 @@ Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia
 
 ## Aktiivinen tehtävä: 1 – frontendin pohja ja yksi resepti
 
-**Tila:** aloittamatta. Älä luo sovelluspohjaa tämän suunnitelman perusteella
-ilman käyttäjän toteutuspyyntöä. Oletuksena käyttäjä tekee työn itse.
+**Tila:** valmis 16.11.2026. React + TypeScript + Vite -pohja ja yksi
+tyypitetty resepti toteutettu branchissa `chore/frontend-foundation`.
+Reseptin kaikki kentät ja ajan yksikkö näkyvät; käyttäjä vahvisti näkymän sekä
+selainkonsolin virheettömyyden ja selitti datan ja komponentin suhteen.
+Käynnistys on dokumentoitu Frontend/README.md:hen. Lint, TypeScript-tarkistus
+ja build hyväksytty. Commit ja branchin yhdistäminen ovat vielä tekemättä.
 
 **Tavoite:** saada React + TypeScript käyntiin ja näyttää yksi itse kirjoitettu
 resepti selaimessa. Ei vielä backendia, verkkopyyntöjä tai tietokantaa.
@@ -184,7 +188,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
 
 ### Frontend ilman backendia
 
-- [ ] **1. Pohja ja yksi resepti.** Yllä kuvattu aktiivinen tehtävä.
+- [x] **1. Pohja ja yksi resepti.** Valmis 16.11.2026; tarkistukset toteumalokissa.
 - [ ] **2. Reseptilista ja komponentit.** Näytä muutama paikallinen resepti
   tyypitetystä taulukosta. Erota reseptin esitys komponentiksi ja käytä vakaita
   ID-avaimia. Valmis, kun lista toimii ja käyttäjä ymmärtää propsit sekä `map`-metodin.
@@ -289,8 +293,11 @@ Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** ohjaa käyttäjää tehtävässä 1. Älä rakenna sovellusta valmiiksi
-hänen puolestaan ilman toteutuspyyntöä.
+**Seuraava toimi:** ohjaa käyttäjää tarkistamaan ja commitoimaan tehtävän 1
+muutokset branchissa `chore/frontend-foundation`. Ehdota pull requestia mainiin;
+commit, push, PR ja yhdistäminen vain käyttäjän pyynnöstä. Tämän jälkeen tehtävä 2
+(reseptilista ja komponentit) aloitetaan omassa branchissa ajan tasalla olevasta
+mainista. Älä siirrä nykyisiä commitoimattomia muutoksia uuteen tehtävään.
 
 Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
 tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
@@ -303,3 +310,40 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   Uuden suunnitelman tehtävät 1–23 ovat tekemättä.
 - 14.11.2026: Lisätty käyttäjän pyynnöstä Tailwind CSS tehtävään 20.
   Tyylikirjasto otetaan käyttöön vasta ydintoimintojen ja käyttäjäoikeuksien jälkeen.
+- 15.11.2026: Tehtävä 1 edennyt viimeistelyyn. Git alustettu ja säilytetty pohja
+  seurannassa; työbranch `chore/frontend-foundation`. Frontendissä React +
+  TypeScript + Vite, paketin nimi `recipebank-frontend` täsmää package.jsonissa
+  ja lukitustiedostossa. App.tsx näyttää Recipe-tyypillä määritellyn paikallisen
+  reseptin; ainekset renderöidään map-metodilla omiksi listakohdikseen.
+  Tarkistukset: `npm run lint` hyväksytty, `npm run build` hyväksytty (sisältää
+  `tsc -b` -tyypintarkistuksen). Ignore-tarkistus hyväksytty: node_modules,
+  dist ja oikea .env jäävät Gitin ulkopuolelle. Käyttäjä vahvisti reseptin
+  kenttien näkyvän selaimessa ja ymmärtää App-komponentin näyttävän recipe-olion
+  tiedot. Käyttäjä vahvisti selainkonsolin olevan ilman punaisia virheitä. Valmistusajan
+  yksikkö ja projektikohtainen käynnistysohje ovat vielä lisäämättä.
+  Tehtävää 1 ei vielä merkitty valmiiksi; seuraava kohta on yllä kuvattu
+  viimeistely. Ei tehty committia. Commit-ehdotus valmistumisen jälkeen:
+  `feat(recipes): display a typed sample recipe`.
+
+- 16.11.2026: Käyttäjän pyynnöstä korvattu Frontend/README.md:n Vite-malliohje
+  RecipeBankin kuvauksella, kehityksen käynnistys- ja tarkistusohjeilla sekä
+  tuotantoversion paikallisella esikatselulla. Komennot tarkistettu
+  package.jsonin skripteistä; asennusta ja palvelinta ei ajettu uudelleen
+  dokumentointimuutoksen vuoksi. Tehtävä 1 odottaa vielä ajan yksikön lisäystä
+  ja muutoksen tarkistusta.
+
+- 16.11.2026: Frontend/README.md käännetty käyttäjän pyynnöstä englanniksi.
+  Sisältö ja komennot säilytetty; dokumentoinnin tarkistus tehty, ei ajettu
+  sovellustarkistuksia uudelleen pelkän käännöksen vuoksi.
+
+- 16.11.2026: Tehtävä 1 valmis. App.tsx näyttää yhden tyypitetyn reseptin,
+  ainekset listana ja valmistusajan yksiköllä minuuttia. Englanninkielinen
+  Frontend/README.md dokumentoi käynnistyksen ja tarkistukset. Käyttäjä vahvisti
+  selainnäkymän ja aiemmin konsolin virheettömyyden sekä selitti komponentin ja
+  datan suhteen. Lopputarkistukset: npm run lint hyväksytty, npm run build
+  hyväksytty (sisältää tsc -b), git diff --check hyväksytty. Gitin ignore-säännöt
+  tarkistettu aiemmin; riippuvuuksia tai buildia ei ole lisätty seurantaan.
+  Tehtävän 1 tarkistuslista merkitty valmiiksi. Ei tehty committia.
+  Seuraava kohta: muutosten katselmointi ja käyttäjän pyynnöstä commit
+  `feat(recipes): display a typed sample recipe`, sitten branchin yhdistäminen
+  ennen tehtävän 2 aloittamista.
