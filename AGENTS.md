@@ -131,53 +131,33 @@ valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
 Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
 Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 1 – frontendin pohja ja yksi resepti
+## Aktiivinen tehtävä: 2 – reseptilista ja komponentit
 
-**Tila:** valmis 16.11.2026. React + TypeScript + Vite -pohja ja yksi
-tyypitetty resepti toteutettu branchissa `chore/frontend-foundation`.
-Reseptin kaikki kentät ja ajan yksikkö näkyvät; käyttäjä vahvisti näkymän sekä
-selainkonsolin virheettömyyden ja selitti datan ja komponentin suhteen.
-Käynnistys on dokumentoitu Frontend/README.md:hen. Lint, TypeScript-tarkistus
-ja build hyväksytty. Commit ja branchin yhdistäminen ovat vielä tekemättä.
+**Tila:** valmis 16.11.2026, commit tekemättä.
 
-**Tavoite:** saada React + TypeScript käyntiin ja näyttää yksi itse kirjoitettu
-resepti selaimessa. Ei vielä backendia, verkkopyyntöjä tai tietokantaa.
+**Tavoite:** näyttää useita paikallisia reseptejä ja erottaa yhden reseptin
+esitys omaksi komponentikseen.
 
-**Branch:** `chore/frontend-foundation`, kun Gitin pohja on alustettu.
+**Tiedostot:** Frontend/src/App.tsx, Frontend/src/components/RecipeCard.tsx ja
+Frontend/src/types/recipe.ts.
 
-**Opittavat asiat:** npm-projektin rakenne, kehityspalvelin, React-komponentti,
-JSX ja reseptidatan TypeScript-tyyppi.
+**Branch:** `feat/recipe-list`.
 
-**Pienet työaskeleet:**
+**Opittavat asiat:** tyypitetty taulukko, map, vakaat ID-avaimet ja propsit.
+Props välittää datan komponentille; tyyppi tarkistaa datan rakenteen.
 
-1. Alusta uusi Git-repositorio `main`-branchilla. Tarkista ignore-säännöt.
-   Tee säilytetystä pohjasta ensimmäinen commit vain käyttäjän pyynnöstä,
-   esimerkiksi `chore(repo): initialize clean project foundation`.
-2. Luo tehtävän branch ja ohjaa käyttäjää luomaan Viten React + TypeScript
-   -pohja olemassa olevaan `Frontend`-hakemistoon. Se ei ole täysin tyhjä:
-   älä anna generaattorin hävittää säilytettyä `.gitignore`-tiedostoa tai
-   kansiorakennetta. Käytä tarvittaessa väliaikaista hakemistoa ja siirrä
-   tarpeelliset tiedostot hallitusti. Älä luo sisäkkäistä `Frontend/Frontend`-projektia.
-3. Käynnistä kehityspalvelin ja tunnista, mistä aloituskomponentti renderöidään.
-4. Korvaa mallinäkymä otsikolla RecipeBank ja yhdellä paikallisella reseptillä.
-5. Määrittele reseptille tyyppi. Näytä nimi, aineslista, aika minuutteina ja ohje.
-6. Tarkista näkymä selaimessa sekä lint, TypeScript-tarkistus ja build.
-   Varmista erillinen tyypintarkistus, jos build-skripti ei sitä jo suorita.
+**Vihje:** App vastaa reseptilistasta, RecipeCard yhden reseptin esityksestä.
 
-**Ensimmäinen vihje:** etsi pohjasta `main.tsx` ja `App.tsx`. Mikä niiden
-vastuun ero on, ja mihin yhden reseptin sisältö kannattaisi ensin sijoittaa?
+**Hyväksymisehdot ja tulokset:**
 
-**Hyväksymisehdot:**
+- Kaksi paikallista reseptiä näkyy; käyttäjä vahvisti selainnäkymän.
+- RecipeCard vastaanottaa tyypitetyn reseptin propsina.
+- Recipe-tyyppi on yhteisessä tiedostossa ja App käyttää recipe.id-avainta.
+- Käyttäjä selitti mapin ja komponentin vastuut; propsin ja tyypin ero käytiin läpi.
+- Käyttäjä vahvisti selainkonsolin virheettömyyden.
+- Lint, TypeScript-tarkistus ja build menevät läpi.
 
-- Frontend käynnistyy dokumentoidulla komennolla.
-- Yksi resepti näkyy kaikkine sovittuine kenttineen.
-- Reseptidata on tyypitetty ilman ongelmia peittävää `any`-tyyppiä.
-- Selainkonsolissa ei ole sovelluksen virheitä ja tarkistukset menevät läpi.
-- Git ei seuraa riippuvuuksia, buildia, lokeja tai oikeita ympäristötiedostoja.
-- Käyttäjä osaa selittää komponentin ja sen käyttämän datan suhteen.
-
-**Commit-ehdotus:** `feat(recipes): display a typed sample recipe`.
-Kirjaa todetut tulokset lokiin ennen seuraavaa tehtävää.
+**Commit-ehdotus:** `feat(recipes): display a typed recipe list`.
 
 ## Rakennusjärjestys pieninä tehtävinä
 
@@ -189,7 +169,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
 ### Frontend ilman backendia
 
 - [x] **1. Pohja ja yksi resepti.** Valmis 16.11.2026; tarkistukset toteumalokissa.
-- [ ] **2. Reseptilista ja komponentit.** Näytä muutama paikallinen resepti
+- [x] **2. Reseptilista ja komponentit.** Näytä muutama paikallinen resepti
   tyypitetystä taulukosta. Erota reseptin esitys komponentiksi ja käytä vakaita
   ID-avaimia. Valmis, kun lista toimii ja käyttäjä ymmärtää propsit sekä `map`-metodin.
 - [ ] **3. Lisäyslomake ja Reactin tila.** Lisää resepti paikalliseen tilaan.
@@ -293,11 +273,10 @@ Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** ohjaa käyttäjää tarkistamaan ja commitoimaan tehtävän 1
-muutokset branchissa `chore/frontend-foundation`. Ehdota pull requestia mainiin;
-commit, push, PR ja yhdistäminen vain käyttäjän pyynnöstä. Tämän jälkeen tehtävä 2
-(reseptilista ja komponentit) aloitetaan omassa branchissa ajan tasalla olevasta
-mainista. Älä siirrä nykyisiä commitoimattomia muutoksia uuteen tehtävään.
+**Seuraava toimi:** tehtävän 2 muutosten commit ja käyttäjän pyynnöstä PR sekä
+branchin yhdistäminen mainiin. Sen jälkeen valmistele tehtävä 3 (lisäyslomake ja
+Reactin tila) omassa branchissa ajan tasalla olevasta mainista. Älä aloita
+sovelluskoodin seuraavaa vaihetta automaattisesti.
 
 Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
 tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
@@ -347,3 +326,12 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   Seuraava kohta: muutosten katselmointi ja käyttäjän pyynnöstä commit
   `feat(recipes): display a typed sample recipe`, sitten branchin yhdistäminen
   ennen tehtävän 2 aloittamista.
+
+- 16.11.2026: Tehtävä 2 valmis branchissa feat/recipe-list. App näyttää kaksi
+  reseptiä map-metodilla ja välittää ne RecipeCardille propsina. Recipe-tyyppi
+  on yhteisessä types/recipe.ts-tiedostossa. Käyttäjä vahvisti selainnäkymän
+  ja virheettömän konsolin sekä selitti mapin ja RecipeCardin vastuut; propsin
+  ja tyypin ero täsmennettiin. Katselmointi: tavallinen diff ja uudet tiedostot
+  tarkistettu, staged-diff tyhjä. Lint ja build (sisältää tsc -b) hyväksytty.
+  RecipeCardin sisempi article-avain on tarpeeton mutta ei estä toimintaa.
+  Ei tehty committia. Seuraava kohta: commit ja branchin yhdistäminen.
