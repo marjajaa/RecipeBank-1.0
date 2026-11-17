@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 16.11.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
+Päivitetty 17.11.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
 Codexin että muiden tätä tiedostoa lukevien tekoälyavustajien kanssa. Jos avustaja
 ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen työtä.
 
@@ -131,33 +131,39 @@ valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
 Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
 Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 2 – reseptilista ja komponentit
+## Aktiivinen tehtävä: 3 – lisäyslomake ja Reactin tila
 
-**Tila:** valmis 16.11.2026, commit tekemättä.
+**Tila:** toteutus valmis 17.11.2026. Käyttäjä vahvisti selaimessa lisäyksen,
+virhetilanteiden, kenttien säilymisen virheessä ja uudelleenlatauksen toimivan.
+Lint ja build (sisältää TypeScript-tarkistuksen) hyväksytty.
+Tilan, hallittujen kenttien ja lisäysfunktion toiminta käyty läpi opastuksessa.
 
-**Tavoite:** näyttää useita paikallisia reseptejä ja erottaa yhden reseptin
-esitys omaksi komponentikseen.
+**Tavoite:** lisätä resepti selaimen paikalliseen tilaan lomakkeella.
 
-**Tiedostot:** Frontend/src/App.tsx, Frontend/src/components/RecipeCard.tsx ja
-Frontend/src/types/recipe.ts.
+**Branch:** `feat/recipe-form`, luotu päivitetystä mainista PR:n 2 yhdistämisen jälkeen.
 
-**Branch:** `feat/recipe-list`.
+**Tiedostot:** Frontend/src/App.tsx ja myöhemmin lomakekomponentti tarpeen mukaan.
 
-**Opittavat asiat:** tyypitetty taulukko, map, vakaat ID-avaimet ja propsit.
-Props välittää datan komponentille; tyyppi tarkistaa datan rakenteen.
+**Opittavat asiat:** useState, hallitut lomakekentät, lomakkeen lähetys,
+muuttumaton tilapäivitys ja syötteiden validointi.
 
-**Vihje:** App vastaa reseptilistasta, RecipeCard yhden reseptin esityksestä.
+**Pienet työaskeleet:**
 
-**Hyväksymisehdot ja tulokset:**
+1. Siirrä reseptilista Appin React-tilaan useState-hookilla.
+2. Lisää lomakekentät nimelle, aineksille tekstiriveinä, ajalle ja ohjeelle.
+3. Käsittele lähetys ja näytä syötevirheet.
+4. Lisää kelvollinen resepti tilaan uudella vakaalla tunnisteella.
+5. Tarkista onnistuminen ja virhetilanteet selaimessa sekä lint ja build.
 
-- Kaksi paikallista reseptiä näkyy; käyttäjä vahvisti selainnäkymän.
-- RecipeCard vastaanottaa tyypitetyn reseptin propsina.
-- Recipe-tyyppi on yhteisessä tiedostossa ja App käyttää recipe.id-avainta.
-- Käyttäjä selitti mapin ja komponentin vastuut; propsin ja tyypin ero käytiin läpi.
-- Käyttäjä vahvisti selainkonsolin virheettömyyden.
-- Lint, TypeScript-tarkistus ja build menevät läpi.
+**Ensimmäinen vihje:** nimeä nykyinen taulukko initialRecipes ja mieti,
+miksi muuttuva reseptilista tarvitsee Appin sisälle useState-kutsun.
 
-**Commit-ehdotus:** `feat(recipes): display a typed recipe list`.
+**Hyväksymisehdot:** uusi resepti näkyy listassa; virheellinen syöte näyttää
+virheen eikä lisää reseptiä; ainekset ovat tekstirivejä ja aika kokonaisluku
+minuutteina. Sivun uudelleenlataus saa vielä tyhjentää lisäykset. Lint ja build
+menevät läpi ja käyttäjä ymmärtää tilan sekä syötteiden yhteyden.
+
+**Commit-ehdotus:** `feat(recipes): add recipes with a local form`.
 
 ## Rakennusjärjestys pieninä tehtävinä
 
@@ -172,7 +178,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
 - [x] **2. Reseptilista ja komponentit.** Näytä muutama paikallinen resepti
   tyypitetystä taulukosta. Erota reseptin esitys komponentiksi ja käytä vakaita
   ID-avaimia. Valmis, kun lista toimii ja käyttäjä ymmärtää propsit sekä `map`-metodin.
-- [ ] **3. Lisäyslomake ja Reactin tila.** Lisää resepti paikalliseen tilaan.
+- [x] **3. Lisäyslomake ja Reactin tila.** Lisää resepti paikalliseen tilaan.
   Ainekset ovat tekstirivejä ja aika minuutteja. Näytä syötevirheet. Valmis, kun
   uusi resepti näkyy listassa; sivun uudelleenlataus saa vielä tyhjentää muutokset.
 
@@ -273,10 +279,10 @@ Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** tehtävän 2 muutosten commit ja käyttäjän pyynnöstä PR sekä
-branchin yhdistäminen mainiin. Sen jälkeen valmistele tehtävä 3 (lisäyslomake ja
-Reactin tila) omassa branchissa ajan tasalla olevasta mainista. Älä aloita
-sovelluskoodin seuraavaa vaihetta automaattisesti.
+**Seuraava toimi:** tehtävän 3 commit, push, PR ja yhdistäminen käyttäjän
+pyynnöstä. Sen jälkeen seuraava kehitystehtävä on 4: Express + TypeScript
+-backendin pohja. Valmistele sen ohjeistus ja oma branch vasta seuraavaa
+tehtävää aloitettaessa; älä toteuta backendia automaattisesti.
 
 Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
 tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
@@ -335,3 +341,19 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   tarkistettu, staged-diff tyhjä. Lint ja build (sisältää tsc -b) hyväksytty.
   RecipeCardin sisempi article-avain on tarpeeton mutta ei estä toimintaa.
   Ei tehty committia. Seuraava kohta: commit ja branchin yhdistäminen.
+
+- 16.11.2026: Katselmoitu reseptilistan muutokset mainia vasten, ei estäviä
+  löydöksiä. Lint, build (sisältää tyypintarkistuksen) ja diff-tarkistus hyväksytty.
+  Luotu PR 2 ja yhdistetty käyttäjän pyynnöstä mainiin:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/2 . GitHubin CI-tarkistuksia
+  ei vielä ole. Paikallinen main päivitetty ja siitä luotu feat/recipe-form.
+  Tehtävä 3 aktivoitu; vain suunnitelma päivitetty, sovelluskoodia ei muutettu.
+
+- 17.11.2026: Tehtävä 3 valmis. Appin reseptit ovat Reactin tilassa; hallitut
+  kentät keräävät nimen, ainekset riveittäin, ajan ja ohjeen. Lisäys käsittelee
+  tyhjät tiedot ja virheellisen ajan, luo UUID-tunnisteen ja päivittää listan
+  muuttumattomasti. Kentät tyhjennetään vain onnistumisessa. Käyttäjä vahvisti
+  ohjeistettujen selainkokeilujen toimivan. Lint ja build (sisältää tsc -b)
+  hyväksytty. Selainkokeiluja ei ajettu avustajan toimesta. Tavallinen diff
+  katselmoitu; käyttäjä pyysi commitin, pushin, PR:n ja yhdistämisen mainiin.
+  Commit: feat(recipes): add recipes with a local form.
