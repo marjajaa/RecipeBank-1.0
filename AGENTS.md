@@ -131,37 +131,49 @@ valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
 Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
 Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 4 – Express + TypeScript -pohja
+## Aktiivinen tehtävä: 5 – reseptien GET-reitti
 
-**Tila:** valmis 20.11.2026 branchissa `chore/backend-foundation`.
+**Tila:** valmis 29.11.2026. Käyttäjä toteutti Recipe-tyypin, kaksi
+esimerkkireseptiä ja GET-reitin. Tyypintarkistus ja build hyväksytty.
+Käyttäjä vahvisti ohjeistettujen selain- ja vastaustarkistusten toimivan;
+avustaja ei tehnyt HTTP-tarkistuksia itse.
+**Branch:** `feat/recipes-api`, luotu ajan tasalla olevasta mainista.
+Frontend/src/App.tsx:n aiempi tyhjän rivin muutos säilyy paikallisesti eikä kuulu tehtävään.
 
-**Toteutus:** Express-sovellus on `Backend/src/app.ts`-tiedostossa ja palvelimen
-käynnistys `Backend/src/index.ts`-tiedostossa. `GET /api/health` palauttaa
-JSON-vastauksen `{ "status": "ok" }`. Portti on 3001. Backend käyttää
-TypeScriptiä ja ES-moduuleja. `tsconfig.json` ohjaa käännöksen `src`-hakemistosta
-`dist`-hakemistoon. Kehitysajossa `tsx watch` käynnistää palvelimen uudelleen.
+**Tavoite:** GET `/api/recipes` palauttaa kaksi tyypitettyä esimerkkireseptiä
+palvelimen muistista. Ei vielä tietokantaa, POST-reittiä tai frontend-yhteyttä.
 
-**Komennot Backend-hakemistossa:**
+**Tiedostot:** uusi `Backend/src/types/recipe.ts` ja `Backend/src/app.ts`.
 
-- `npm run dev`: automaattisesti uudelleenkäynnistyvä kehitysajo.
-- `npm run typecheck`: tyyppien tarkistus ilman tiedostojen tuottamista.
-- `npm run build`: TypeScriptin kääntäminen JavaScriptiksi.
-- `npm start`: viimeksi käännetyn version käynnistys.
+**Opittavat asiat:** TypeScriptin oliotyyppi ja taulukon tyyppi, tyyppituonti,
+Expressin GET-käsittelijä ja JSON-vastaus. Frontend ja backend ovat erillisiä
+projekteja; backendin tyyppi määritellään nyt omassa projektissa samalla
+rakenteella kuin frontendissä. Yhteistä tyyppipakettia ei vielä rakenneta.
 
-**Tarkistukset:** tyypintarkistus ja build hyväksytty. Käyttäjä vahvisti
-terveystarkistuksen, tuotantokäynnistyksen ja kehitysajon automaattisen
-uudelleenkäynnistyksen toimivan. Selainkokeiluja ei ajettu avustajan toimesta.
-Backendin ignore-säännöt tarkistettu. Testikehystä ja backendin lint-asetuksia
-ei vielä ole; ne lisätään tehtävässä 6.
+**Pienet työaskeleet:**
 
-**Opitut asiat:** sovelluksen ja palvelimen käynnistyksen erottaminen,
-Expressin GET-reitti ja JSON-vastaus, ES-moduulien import/export, TypeScriptin
-asetukset, tyypintarkistus, build ja kehitysajo.
+1. Luo `Backend/src/types/recipe.ts` ja määrittele vietävä Recipe-tyyppi:
+   id ja name merkkijonoina, ingredients merkkijonotaulukkona,
+   preparationTime numerona (minuutteina) ja instructions merkkijonona.
+   Frontend/src/types/recipe.ts toimii vertailuna.
+2. Tuo tyyppi app.ts:ään `import type` -syntaksilla, suhteellisessa polussa `.js`.
+3. Määrittele app.ts:ään kahden reseptin muistitaulukko tyypillä Recipe[].
+   Anna molemmille eri ID ja kokonaisluku valmistusajaksi.
+4. Lisää terveystarkistuksen mallin mukainen GET-käsittelijä osoitteeseen
+   `/api/recipes`. Palauta taulukko response.json-metodilla.
+5. Käynnistä kehitysajo, tarkista JSON selaimessa ja status sekä Content-Type
+   selaimen verkkotyökaluissa tai curlilla. Aja tyypintarkistus ja build.
 
-**Commit:** `feat(backend): add Express and TypeScript foundation`.
+**Ensimmäinen vihje:** katso frontendin Recipe-tyyppiä. Miksi ingredients
+on string[], mutta preparationTime on number?
 
-**Seuraava kehitystehtävä:** 5 – reseptien GET-reitti. Aktivoi sen tarkempi
-opastus ja oma branch vasta tehtävää aloitettaessa. Älä toteuta reittiä nyt.
+**Hyväksymisehdot:** vastaus 200, Content-Type application/json (mahdollisella
+charset-lisällä), kaksi sovitun rakenteen reseptiä ja eri ID:t. Myös
+`/api/health` toimii edelleen. Tyypintarkistus ja build menevät läpi.
+Palvelimen uudelleenkäynnistys saa tässä vaiheessa palauttaa esimerkkidatan.
+
+**Commit-ehdotus:** `feat(recipes): add recipe listing endpoint`.
+Älä tee committia, pushia tai mergeä ilman käyttäjän pyyntöä.
 
 ## Rakennusjärjestys pieninä tehtävinä
 
@@ -185,7 +197,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
 - [x] **4. Express + TypeScript -pohja.** Luo `Backend`-projekti, kehitysajo,
   tyypintarkistus ja tuotannon build/käynnistys. Erota sovellus ja palvelimen
   käynnistys. Valmis, kun yksinkertainen terveystarkistus palauttaa 200.
-- [ ] **5. Reseptien GET-reitti.** Palauta tyypitetty muistitaulukko osoitteesta
+- [x] **5. Reseptien GET-reitti.** Palauta tyypitetty muistitaulukko osoitteesta
   `/api/recipes`. Valmis, kun pyyntö palauttaa sovitun rakenteen ja sisältötyypin.
 - [ ] **6. Ensimmäinen rajapintatesti ja CI.** Ota Vitest ja Supertest käyttöön,
   testaa GET-reitti ja lisää GitHub Actionsiin lint, tyypintarkistukset, testit
@@ -277,11 +289,11 @@ Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava kehitystehtävä:** 5: reseptien GET-reitti, kun tehtävän 4 branch
-on yhdistetty mainiin. Commit, push ja PR:n yhdistäminen on pyydetty 29.11.2026.
-Tarkista GitHubin ja paikallisen mainin tila jatkaessasi. Älä aloita seuraavaa
-ominaisuutta automaattisesti. Frontend/src/App.tsx:n erillinen tyhjän rivin
-muutos jätetään tämän backend-commitin ulkopuolelle.
+**Seuraava toimi:** tehtävän 5 muutosten viimeistely ja käyttäjän pyynnöstä
+commit, push sekä PR:n yhdistäminen mainiin. Commit-ehdotus:
+`feat(recipes): add recipe listing endpoint`. Frontendin erillinen muutos
+jätetään commitin ulkopuolelle. Sen jälkeen tehtävä 6: ensimmäinen
+rajapintatesti ja CI omassa branchissaan. Älä aloita sitä automaattisesti.
 
 Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
 tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
@@ -371,3 +383,15 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   Viimeistelyssä poistettu backendin lähdetiedostojen loppuvälilyönnit.
   Frontend/src/App.tsx:n erillinen muutos jätetään commitin ulkopuolelle.
   Seuraava kehitystehtävä on 5; sitä ei ole aloitettu.
+
+- 29.11.2026: Tehtävä 4 yhdistetty PR:ssä 4:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/4 . Mainin ajantasaisuus
+  tarkistettu ja tehtävälle 5 luotu feat/recipes-api. Tehtävän 5 opastus
+  aktivoitu; sovelluskoodia ei muutettu. Ensimmäinen askel on Recipe-tyyppi.
+
+- 29.11.2026: Tehtävä 5 valmis branchissa feat/recipes-api. Backendin oma
+  Recipe-tyyppi, kaksi tyypitettyä esimerkkireseptiä eri ID:illä ja
+  GET /api/recipes toteutettu. Avustajan ajamat typecheck ja build hyväksytty.
+  Käyttäjä vahvisti ohjeistetun reseptivastauksen, statuksen, sisältötyypin ja
+  terveystarkistuksen toimivan. HTTP-kokeilut käyttäjän tekemiä.
+  Ei tehty committia, pushia tai mergeä. Seuraavana tehtävän 5 Git-viimeistely.
