@@ -1,5 +1,19 @@
-.env
+# Installed dependencies
 node_modules/
+
+# Generated JavaScript and test output
 dist/
+coverage/
+*.tsbuildinfo
+
+# Local environment variables (keep placeholder examples)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs and operating system files
+logs/
+*.log
 .DS_Store
 

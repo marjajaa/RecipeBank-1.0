@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 17.11.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
+Päivitetty 29.11.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
 Codexin että muiden tätä tiedostoa lukevien tekoälyavustajien kanssa. Jos avustaja
 ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen työtä.
 
@@ -131,39 +131,37 @@ valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
 Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
 Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 3 – lisäyslomake ja Reactin tila
+## Aktiivinen tehtävä: 4 – Express + TypeScript -pohja
 
-**Tila:** toteutus valmis 17.11.2026. Käyttäjä vahvisti selaimessa lisäyksen,
-virhetilanteiden, kenttien säilymisen virheessä ja uudelleenlatauksen toimivan.
-Lint ja build (sisältää TypeScript-tarkistuksen) hyväksytty.
-Tilan, hallittujen kenttien ja lisäysfunktion toiminta käyty läpi opastuksessa.
+**Tila:** valmis 20.11.2026 branchissa `chore/backend-foundation`.
 
-**Tavoite:** lisätä resepti selaimen paikalliseen tilaan lomakkeella.
+**Toteutus:** Express-sovellus on `Backend/src/app.ts`-tiedostossa ja palvelimen
+käynnistys `Backend/src/index.ts`-tiedostossa. `GET /api/health` palauttaa
+JSON-vastauksen `{ "status": "ok" }`. Portti on 3001. Backend käyttää
+TypeScriptiä ja ES-moduuleja. `tsconfig.json` ohjaa käännöksen `src`-hakemistosta
+`dist`-hakemistoon. Kehitysajossa `tsx watch` käynnistää palvelimen uudelleen.
 
-**Branch:** `feat/recipe-form`, luotu päivitetystä mainista PR:n 2 yhdistämisen jälkeen.
+**Komennot Backend-hakemistossa:**
 
-**Tiedostot:** Frontend/src/App.tsx ja myöhemmin lomakekomponentti tarpeen mukaan.
+- `npm run dev`: automaattisesti uudelleenkäynnistyvä kehitysajo.
+- `npm run typecheck`: tyyppien tarkistus ilman tiedostojen tuottamista.
+- `npm run build`: TypeScriptin kääntäminen JavaScriptiksi.
+- `npm start`: viimeksi käännetyn version käynnistys.
 
-**Opittavat asiat:** useState, hallitut lomakekentät, lomakkeen lähetys,
-muuttumaton tilapäivitys ja syötteiden validointi.
+**Tarkistukset:** tyypintarkistus ja build hyväksytty. Käyttäjä vahvisti
+terveystarkistuksen, tuotantokäynnistyksen ja kehitysajon automaattisen
+uudelleenkäynnistyksen toimivan. Selainkokeiluja ei ajettu avustajan toimesta.
+Backendin ignore-säännöt tarkistettu. Testikehystä ja backendin lint-asetuksia
+ei vielä ole; ne lisätään tehtävässä 6.
 
-**Pienet työaskeleet:**
+**Opitut asiat:** sovelluksen ja palvelimen käynnistyksen erottaminen,
+Expressin GET-reitti ja JSON-vastaus, ES-moduulien import/export, TypeScriptin
+asetukset, tyypintarkistus, build ja kehitysajo.
 
-1. Siirrä reseptilista Appin React-tilaan useState-hookilla.
-2. Lisää lomakekentät nimelle, aineksille tekstiriveinä, ajalle ja ohjeelle.
-3. Käsittele lähetys ja näytä syötevirheet.
-4. Lisää kelvollinen resepti tilaan uudella vakaalla tunnisteella.
-5. Tarkista onnistuminen ja virhetilanteet selaimessa sekä lint ja build.
+**Commit:** `feat(backend): add Express and TypeScript foundation`.
 
-**Ensimmäinen vihje:** nimeä nykyinen taulukko initialRecipes ja mieti,
-miksi muuttuva reseptilista tarvitsee Appin sisälle useState-kutsun.
-
-**Hyväksymisehdot:** uusi resepti näkyy listassa; virheellinen syöte näyttää
-virheen eikä lisää reseptiä; ainekset ovat tekstirivejä ja aika kokonaisluku
-minuutteina. Sivun uudelleenlataus saa vielä tyhjentää lisäykset. Lint ja build
-menevät läpi ja käyttäjä ymmärtää tilan sekä syötteiden yhteyden.
-
-**Commit-ehdotus:** `feat(recipes): add recipes with a local form`.
+**Seuraava kehitystehtävä:** 5 – reseptien GET-reitti. Aktivoi sen tarkempi
+opastus ja oma branch vasta tehtävää aloitettaessa. Älä toteuta reittiä nyt.
 
 ## Rakennusjärjestys pieninä tehtävinä
 
@@ -184,7 +182,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
 
 ### Backend ja ensimmäinen kokonainen tietovirta
 
-- [ ] **4. Express + TypeScript -pohja.** Luo `Backend`-projekti, kehitysajo,
+- [x] **4. Express + TypeScript -pohja.** Luo `Backend`-projekti, kehitysajo,
   tyypintarkistus ja tuotannon build/käynnistys. Erota sovellus ja palvelimen
   käynnistys. Valmis, kun yksinkertainen terveystarkistus palauttaa 200.
 - [ ] **5. Reseptien GET-reitti.** Palauta tyypitetty muistitaulukko osoitteesta
@@ -279,10 +277,11 @@ Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** tehtävän 3 commit, push, PR ja yhdistäminen käyttäjän
-pyynnöstä. Sen jälkeen seuraava kehitystehtävä on 4: Express + TypeScript
--backendin pohja. Valmistele sen ohjeistus ja oma branch vasta seuraavaa
-tehtävää aloitettaessa; älä toteuta backendia automaattisesti.
+**Seuraava kehitystehtävä:** 5: reseptien GET-reitti, kun tehtävän 4 branch
+on yhdistetty mainiin. Commit, push ja PR:n yhdistäminen on pyydetty 29.11.2026.
+Tarkista GitHubin ja paikallisen mainin tila jatkaessasi. Älä aloita seuraavaa
+ominaisuutta automaattisesti. Frontend/src/App.tsx:n erillinen tyhjän rivin
+muutos jätetään tämän backend-commitin ulkopuolelle.
 
 Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
 tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
@@ -357,3 +356,18 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   hyväksytty. Selainkokeiluja ei ajettu avustajan toimesta. Tavallinen diff
   katselmoitu; käyttäjä pyysi commitin, pushin, PR:n ja yhdistämisen mainiin.
   Commit: feat(recipes): add recipes with a local form.
+
+
+- 20.11.2026: Tehtävä 4 valmis. Express + TypeScript -backend, terveystarkistus,
+  erillinen käynnistystiedosto sekä typecheck-, build-, start- ja dev-skriptit
+  toteutettu käyttäjän toimesta opastuksessa. Tyypintarkistus ja build hyväksytty;
+  käyttäjä vahvisti terveystarkistuksen ja kehitysajon uudelleenkäynnistyksen.
+  Backendin ignore-säännöt täydennetty ja tarkistettu. Käyttäjä pyysi commitin,
+  pushin ja yhdistämisen mainiin. Commit-viesti:
+  `feat(backend): add Express and TypeScript foundation`.
+  Seuraavana tehtävä 5; sitä ei ole aloitettu.
+
+- 29.11.2026: Käyttäjä pyysi tehtävän 4 commitin, pushin ja mergen uudelleen.
+  Viimeistelyssä poistettu backendin lähdetiedostojen loppuvälilyönnit.
+  Frontend/src/App.tsx:n erillinen muutos jätetään commitin ulkopuolelle.
+  Seuraava kehitystehtävä on 5; sitä ei ole aloitettu.
