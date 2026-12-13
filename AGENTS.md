@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 8.12.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
+Päivitetty 13.12.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
 Codexin että muiden tätä tiedostoa lukevien tekoälyavustajien kanssa. Jos avustaja
 ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen työtä.
 
@@ -131,58 +131,54 @@ valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
 Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
 Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 6 – ensimmäinen rajapintatesti ja CI
+## Aktiivinen tehtävä: 7 – frontend hakee backendista
 
-**Tila:** aktivoitu 8.12.2026, ei aloitettu. Käyttäjä aloittaa 9.12.2026.
-Sovelluskoodia ei ole muutettu eikä kirjastoja asennettu.
-**Branch:** `feat/api-tests-ci`, luodaan ajan tasalla olevasta mainista.
-Branchia ei ole vielä luotu. Frontend/src/App.tsx:n tyhjän rivin muutos on
-yhä työpuussa; päätä ennen branchin luontia, perutaanko se vai säilytetäänkö.
+**Tila:** aktivoitu 13.12.2026, ei aloitettu. Sovelluskoodia ei ole muutettu.
+**Branch:** `feat/frontend-fetch-recipes`, luodaan ajan tasalla olevasta mainista.
 
-**Tavoite:** GET `/api/recipes` testataan automaattisesti, ja GitHub Actions
-ajaa tarkistukset jokaisesta pull requestista ja mainiin tulevasta muutoksesta.
-Ei vielä frontend-testejä, tietokantaa tai uusia reittejä.
+**Tavoite:** selain näyttää backendin `/api/recipes`-reitin reseptit
+paikallisen taulukon sijaan. Lataus, tyhjä lista ja verkkovirhe käsitellään.
+Lomake lisää vielä paikalliseen tilaan; palvelimelle tallentaminen on
+tehtävä 8. Ei uusia backend-reittejä, tietokantaa tai uusia kirjastoja.
 
-**Tiedostot:** `Backend/package.json` (riippuvuudet ja `test`-skripti), uusi
-testitiedosto backendiin (esimerkiksi `Backend/src/app.test.ts`) ja uusi
-`.github/workflows/ci.yml`.
+**Tiedostot:** `Frontend/vite.config.ts` (kehitysproxy), uusi
+`Frontend/src/services/recipes.ts` (palvelumoduuli) ja `Frontend/src/App.tsx`
+(haku, lataus- ja virhetila). Backend kuuntelee porttia 3001 (`index.ts`).
 
-**Opittavat asiat:** testin rakenne (järjestä, toimi, varmista), Vitestin
-`describe`, `it` ja `expect`, Supertestin pyyntö Express-sovellukseen ilman
-käynnissä olevaa palvelinta sekä GitHub Actionsin työnkulku, job ja askel.
-Miksi CI ajaa samat komennot kuin kehittäjä omalla koneellaan.
+**Opittavat asiat:** `fetch` ja `async`/`await` selaimessa, `response.ok` ja
+miksi fetch ei heitä virhettä 404- tai 500-vastauksesta, `useEffect` ja sen
+riippuvuuslista, lataus- ja virhetila Reactin tilana sekä Viten proxy:
+miksi selain kutsuu omaa alkuperäänsä (`/api/...`) eikä suoraan porttia 3001.
 
 **Pienet työaskeleet:**
 
-1. Ratkaise App.tsx:n muutos ja luo branch mainista.
-2. Tarkista Vitestin ja Supertestin nykyiset viralliset asennusohjeet ja
-   Node-yhteensopivuus. Asenna ne backendiin kehitysriippuvuuksiksi, myös
-   Supertestin tyypit. Lisää `test`-skripti, joka ajaa testit kerran.
-3. Kirjoita ensimmäinen testi terveystarkistukselle: status 200. Aja se ja
-   katso, miltä onnistunut ja tahallaan rikottu testi näyttävät.
-4. Kirjoita testi GET `/api/recipes` -reitille: status, sisältötyyppi,
-   kaksi reseptiä, sovitut kentät ja eri ID:t.
-5. Tarkista, mitä `npm run build` tekee testitiedostolle. Kuuluuko se
-   `dist`-hakemistoon? Korjaa tarvittaessa TypeScript-asetuksilla.
-6. Lisää CI-työnkulku: frontendille asennus, lint ja build (sisältää
-   tyypintarkistuksen); backendille asennus, tyypintarkistus, testit ja build.
-   Backendissä ei ole lint-skriptiä; sen lisääminen ei kuulu tähän tehtävään,
-   ellei käyttäjä päätä toisin.
-7. Avaa pull request ja varmista, että tarkistukset ajetaan ja menevät läpi.
+1. Päivitä main ja luo branch.
+2. Tarkista Viten nykyinen virallinen ohje `server.proxy`-asetukselle ja
+   ohjaa `/api` backendiin. Varmista selaimella, että Viten osoitteen
+   `/api/recipes` palauttaa backendin JSONin, kun molemmat ovat käynnissä.
+3. Kirjoita palvelumoduuliin funktio, joka hakee reseptit ja palauttaa
+   `Promise<Recipe[]>`. Käsittele epäonnistunut HTTP-vastaus virheenä.
+4. Poista App.tsx:stä paikallinen esimerkkitaulukko. Hae reseptit
+   `useEffect`illä kerran, kun komponentti ilmestyy.
+5. Lisää lataustila, virheilmoitus ja tyhjän listan teksti. Kokeile
+   sammuttamalla backend ja palauttamalla tilapäisesti tyhjä taulukko.
+6. Tarkista selaimen Network-välilehdeltä, ettei hakua toisteta jatkuvasti.
+   Kehitystilan StrictMode voi ajaa efektin kahdesti; se ei ole silmukka.
+7. Aja lint ja build, avaa pull request ja varmista CI vihreäksi.
 
-**Ensimmäinen vihje:** tehtävässä 4 sovellus (`app.ts`) ja palvelimen
-käynnistys (`index.ts`) erotettiin. Miksi Supertest tarvitsee nimenomaan
-`app`-olion eikä porttia kuuntelevaa palvelinta?
+**Ensimmäinen vihje:** mitä tapahtuisi, jos kutsuisit hakufunktiota ja
+`setRecipes`iä suoraan komponentin rungossa ilman `useEffect`iä? Mikä
+käynnistää uuden renderöinnin?
 
-**Hyväksymisehdot:** `npm test` backendissä ajaa testit ja ne menevät läpi.
-Testi varmistaa vastauksen 200, JSON-sisältötyypin, kaksi sovitun rakenteen
-reseptiä ja eri ID:t. Tahallaan rikottu odotus saa testin epäonnistumaan.
-Tyypintarkistus ja build menevät edelleen läpi. GitHub Actions ajaa
-frontendin lintin ja buildin sekä backendin tyypintarkistuksen, testit ja
-buildin pull requestissa, ja ajo on vihreä.
+**Hyväksymisehdot:** kun backend ja frontend ovat käynnissä, selain näyttää
+backendin reseptit (näkyy, kun backendin reseptin nimeä muutetaan).
+Latausteksti näkyy haun ajan. Sammutettu backend näyttää ymmärrettävän
+virheilmoituksen eikä kaada sovellusta. Tyhjä lista näyttää oman tekstinsä.
+Network-välilehdellä ei ole jatkuvaa hakua. Lomake toimii edelleen.
+Frontendin lint ja build sekä CI menevät läpi.
 
-**Commit-ehdotukset:** `test(recipes): add recipe listing API test` ja
-`ci(repo): run checks on pull requests`.
+**Commit-ehdotukset:** `feat(frontend): proxy API requests to backend` ja
+`feat(recipes): load recipes from the API`.
 Älä tee committia, pushia tai mergeä ilman käyttäjän pyyntöä.
 
 ## Rakennusjärjestys pieninä tehtävinä
@@ -209,7 +205,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
   käynnistys. Valmis, kun yksinkertainen terveystarkistus palauttaa 200.
 - [x] **5. Reseptien GET-reitti.** Palauta tyypitetty muistitaulukko osoitteesta
   `/api/recipes`. Valmis, kun pyyntö palauttaa sovitun rakenteen ja sisältötyypin.
-- [ ] **6. Ensimmäinen rajapintatesti ja CI.** Ota Vitest ja Supertest käyttöön,
+- [x] **6. Ensimmäinen rajapintatesti ja CI.** Ota Vitest ja Supertest käyttöön,
   testaa GET-reitti ja lisää GitHub Actionsiin lint, tyypintarkistukset, testit
   ja build. Valmis, kun tarkistukset toimivat sekä paikallisesti että GitHubissa.
 - [ ] **7. Frontend hakee backendista.** Lisää palvelumoduuli ja kehitysproxy.
@@ -299,12 +295,11 @@ Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** tehtävä 6, ensimmäinen rajapintatesti ja CI. Käyttäjä
-aloittaa 9.12.2026 ratkaisemalla App.tsx:n tyhjän rivin muutoksen ja luomalla
-branchin `feat/api-tests-ci` mainista. Juuren CLAUDE.md ja tämän tiedoston
-päivitys ovat vielä committaamatta; commit-ehdotus
-`docs(repo): add Claude Code instructions`. Aikataulu on noin viikon jäljessä
-tavoiteikkunoista; arvioi tilanne uudelleen tehtävän 7 jälkeen.
+**Seuraava toimi:** tehtävä 7, frontend hakee backendista. Aloita luomalla
+`feat/frontend-fetch-recipes` ajan tasalla olevasta mainista. Aikataulu on
+noin 1,5 viikkoa jäljessä. Käyttäjä päätti 13.12.2026 pitää alkuperäisen
+aikataulun ja 1.0-tavoitteen. Arvioi ennen tehtävää 19, ehtiikö sen tehdä,
+ja päätä karsinnasta silloin käyttäjän kanssa.
 
 Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
 tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
@@ -414,3 +409,30 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   aktivoitu, ei aloitettu. Sovelluskoodia ei muutettu, kirjastoja ei asennettu,
   branchia ei luotu eikä committia tehty. Tarkistuksia ei ajettu, koska
   muutos koskee vain dokumentaatiota.
+
+- 13.12.2026: Tehtävä 6 valmis ja yhdistetty PR:ssä 6:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/6 . Backendiin Vitest,
+  Supertest ja tyypit kehitysriippuvuuksina sekä `test`-skripti (`vitest run`).
+  `src/tests/app.test.ts` testaa terveystarkistuksen (200) ja GET
+  /api/recipes -reitin (200, JSON, kaksi reseptiä, viisi sovittua kenttää,
+  eri ID:t). Testit jätetään buildista pois `tsconfig.build.json`illa
+  (`build`: `tsc -p tsconfig.build.json`); `typecheck` tarkistaa myös testit.
+  CI `.github/workflows/ci.yml`: Node 24, backendille ci, typecheck, test ja
+  build, frontendille ci, lint ja build. Mainiin suoraan lisätty
+  GitHubin `node.js.yml`-mallipohja kaatui (ei package.jsonia juuressa) ja
+  korvattiin ci.yml:llä. Tarkistukset: npm test 2 passed, typecheck ja build
+  hyväksytty, dist ilman testejä; tahallaan rikottu odotus (pituus 3) kaatoi
+  testin ja tahallinen tyyppivirhe kaatoi typecheckin (avustajan väliaikaisilla
+  tiedostoilla, poistettu); frontendin lint ja build hyväksytty; CI-ajo
+  vihreä PR:ssä ja mainissa mergen jälkeen. Paikallinen main ajan tasalla.
+  Tehtävä 7 aktivoitu, ei aloitettu.
+
+- 13.12.2026: Aikataulun uudelleenarvio. Tehtävät 1–6 valmiit; 7–23 jäljellä
+  ja aikaa 18 päivää vuoden loppuun. Tavoiteikkunoiden mukaan tehtävien 7–14
+  piti valmistua 13.12. mennessä. Ehdotus käyttäjän päätettäväksi: tavoite
+  1.1.2027 on kutsuttu pilotti (tehtävät 7–18 sekä 14:n ja 21:n välttämättömät
+  osat: suojattu julkaisu, HTTPS, salaisuudet, yritysrajoitus, varmuuskopio).
+  Haku (19) jätetään pois ja Tailwind (20) korvataan pelkällä puhelin- ja
+  näppäimistötarkistuksella; 1.0-julkaisu (23) tammikuussa pilotin jälkeen.
+  Käyttäjä päätti pitää alkuperäisen aikataulun; karsintaa harkitaan
+  ennen tehtävää 19, jos aika ei näytä riittävän.
