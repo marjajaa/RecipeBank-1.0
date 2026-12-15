@@ -1,33 +1,35 @@
 import RecipeCard from './components/RecipeCard'
 import type { Recipe } from './types/recipe'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { FormEvent } from 'react'
-
-const initialRecipes: Recipe[] = [{
-  id: '1',
-  name: 'Tomaattipasta',
-  ingredients: ['tomaatti', 'pasta'],
-  preparationTime: 10,
-  instructions: 'laita tomaatit ja pastat kulhoon'
-},
-{
-  id: '2',
-  name: 'keitto',
-  ingredients: ['tomaatti', 'peruna'],
-  preparationTime: 15,
-  instructions: 'laita tomaatit ja perunat kulhoon'
-}
-]
-
-
+import getRecipes from './services/recipes'
 
 function App() {
-  const [recipes, setRecipes] = useState<Recipe[]>(initialRecipes)
+  const [recipes, setRecipes] = useState<Recipe[]>([])
   const [name, setName] = useState('')
   const [ingredients, setIngredients] = useState('')
   const [preparationTime, setPreparationTime] = useState('')
   const [instructions, setInstructions] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    const loadRecipes = async () => {
+      try {
+        const data = await getRecipes()
+        setRecipes(data)
+      } catch {
+        setLoadError('Reseptien lataaminen epäonnistui. Yritä myöhemmin uudelleen.')
+      } finally {
+        setLoading(false)
+      }
+
+    }
+
+    loadRecipes()
+
+  }, [])
 
   function handleAddRecipe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -124,9 +126,16 @@ function App() {
         <button type='submit'>Lisää resepti</button>
       </form>
 
-    {recipes.map((recipe) => (
-      <RecipeCard key={recipe.id} recipe={recipe} />
-    ))}
+      <h2>Reseptit</h2>
+      {loading && <p>Ladataan reseptejä…</p>}
+      {loadError && <p role="alert">{loadError}</p>}
+      {!loading && !loadError && recipes.length === 0 && (
+        <p>Ei vielä reseptejä.</p>
+      )}
+
+      {recipes.map((recipe) => (
+        <RecipeCard key={recipe.id} recipe={recipe} />
+      ))}
 
     </main>
   )
