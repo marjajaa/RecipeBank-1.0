@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 13.12.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
+Päivitetty 15.12.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
 Codexin että muiden tätä tiedostoa lukevien tekoälyavustajien kanssa. Jos avustaja
 ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen työtä.
 
@@ -131,54 +131,62 @@ valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
 Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
 Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 7 – frontend hakee backendista
+## Aktiivinen tehtävä: 8 – POST ja palvelimelle tallentava lomake
 
-**Tila:** aktivoitu 13.12.2026, ei aloitettu. Sovelluskoodia ei ole muutettu.
-**Branch:** `feat/frontend-fetch-recipes`, luodaan ajan tasalla olevasta mainista.
+**Tila:** aktivoitu 15.12.2026, ei aloitettu. Sovelluskoodia ei ole muutettu.
+**Branch:** `feat/create-recipe-api`, luodaan ajan tasalla olevasta mainista.
 
-**Tavoite:** selain näyttää backendin `/api/recipes`-reitin reseptit
-paikallisen taulukon sijaan. Lataus, tyhjä lista ja verkkovirhe käsitellään.
-Lomake lisää vielä paikalliseen tilaan; palvelimelle tallentaminen on
-tehtävä 8. Ei uusia backend-reittejä, tietokantaa tai uusia kirjastoja.
+**Tavoite:** lomake tallentaa reseptin backendiin. Backend validoi syötteen,
+luo ID:n ja palauttaa luodun reseptin. Frontend lisää listaan vasta palvelimen
+palauttaman reseptin eikä tyhjennä lomaketta epäonnistumisen yhteydessä.
+Tallennus on vielä muistitaulukkoon (häviää backendin uudelleenkäynnistyksessä);
+pysyvä tallennus on tehtävä 10. Ei tietokantaa eikä uusia kirjastoja.
 
-**Tiedostot:** `Frontend/vite.config.ts` (kehitysproxy), uusi
-`Frontend/src/services/recipes.ts` (palvelumoduuli) ja `Frontend/src/App.tsx`
-(haku, lataus- ja virhetila). Backend kuuntelee porttia 3001 (`index.ts`).
+**Tiedostot:** `Backend/src/app.ts` (JSON-runko, POST-reitti ja validointi),
+`Backend/src/tests/app.test.ts` (testit), `Frontend/src/services/recipes.ts`
+(uusi luontifunktio) ja `Frontend/src/App.tsx` (lomakkeen lähetys).
 
-**Opittavat asiat:** `fetch` ja `async`/`await` selaimessa, `response.ok` ja
-miksi fetch ei heitä virhettä 404- tai 500-vastauksesta, `useEffect` ja sen
-riippuvuuslista, lataus- ja virhetila Reactin tilana sekä Viten proxy:
-miksi selain kutsuu omaa alkuperäänsä (`/api/...`) eikä suoraan porttia 3001.
+**Opittavat asiat:** `express.json()` ja `request.body`, miksi pyynnön runkoon
+ei voi luottaa TypeScript-tyypin perusteella (ajonaikainen validointi),
+statuskoodit 201 ja 400, ID:n luonti palvelimella (`crypto.randomUUID`),
+Supertestin `.post().send()`, sekä fetchin `method`, `headers`
+(`Content-Type: application/json`) ja `JSON.stringify` frontendissä.
 
 **Pienet työaskeleet:**
 
 1. Päivitä main ja luo branch.
-2. Tarkista Viten nykyinen virallinen ohje `server.proxy`-asetukselle ja
-   ohjaa `/api` backendiin. Varmista selaimella, että Viten osoitteen
-   `/api/recipes` palauttaa backendin JSONin, kun molemmat ovat käynnissä.
-3. Kirjoita palvelumoduuliin funktio, joka hakee reseptit ja palauttaa
-   `Promise<Recipe[]>`. Käsittele epäonnistunut HTTP-vastaus virheenä.
-4. Poista App.tsx:stä paikallinen esimerkkitaulukko. Hae reseptit
-   `useEffect`illä kerran, kun komponentti ilmestyy.
-5. Lisää lataustila, virheilmoitus ja tyhjän listan teksti. Kokeile
-   sammuttamalla backend ja palauttamalla tilapäisesti tyhjä taulukko.
-6. Tarkista selaimen Network-välilehdeltä, ettei hakua toisteta jatkuvasti.
-   Kehitystilan StrictMode voi ajaa efektin kahdesti; se ei ole silmukka.
-7. Aja lint ja build, avaa pull request ja varmista CI vihreäksi.
+2. Backend: ota JSON-rungon jäsennys käyttöön ja lisää `POST /api/recipes`,
+   joka palauttaa aluksi saamansa rungon. Kokeile curlilla tai REST-työkalulla.
+3. Lisää validointi: nimi ja ohje ei-tyhjiä merkkijonoja, ainekset vähintään
+   yhden ei-tyhjän merkkijonon taulukko, aika positiivinen kokonaisluku.
+   Virheellinen syöte → 400 ja virheviesti. Kelvollinen → luo ID, lisää
+   muistitaulukkoon, palauta 201 ja luotu resepti. Älä hyväksy selaimen ID:tä.
+4. Testit: onnistunut luonti (201, ID olemassa, näkyy GET-haussa) ja vähintään
+   kaksi virheellistä syötettä (400). Typecheck, testit ja build läpi.
+5. Frontend: palvelumoduuliin funktio, joka lähettää uuden reseptin ilman ID:tä
+   ja palauttaa palvelimen reseptin. Epäonnistunut vastaus heittää virheen.
+6. App.tsx: lähetys kutsuu palvelua. Lisää listaan vasta palautettu resepti;
+   tyhjennä kentät vain onnistuessa; näytä virheilmoitus epäonnistuessa.
+   Frontendin oma validointi saa jäädä käyttäjän avuksi.
+7. Kokeile selaimessa: lisäys näkyy myös sivun uudelleenlatauksen jälkeen
+   (kunnes backend käynnistetään uudelleen); sammutettu backend näyttää virheen
+   ja säilyttää lomakkeen tiedot. Lint, build, PR ja CI.
 
-**Ensimmäinen vihje:** mitä tapahtuisi, jos kutsuisit hakufunktiota ja
-`setRecipes`iä suoraan komponentin rungossa ilman `useEffect`iä? Mikä
-käynnistää uuden renderöinnin?
+**Ensimmäinen vihje:** frontend tarkistaa jo syötteen. Miksi backendin pitää
+silti tarkistaa se uudelleen? Kuka muu kuin oma lomakkeesi voi lähettää
+pyynnön osoitteeseen `/api/recipes`?
 
-**Hyväksymisehdot:** kun backend ja frontend ovat käynnissä, selain näyttää
-backendin reseptit (näkyy, kun backendin reseptin nimeä muutetaan).
-Latausteksti näkyy haun ajan. Sammutettu backend näyttää ymmärrettävän
-virheilmoituksen eikä kaada sovellusta. Tyhjä lista näyttää oman tekstinsä.
-Network-välilehdellä ei ole jatkuvaa hakua. Lomake toimii edelleen.
-Frontendin lint ja build sekä CI menevät läpi.
+**Hyväksymisehdot:** POST luo reseptin palvelimen ID:llä ja palauttaa 201.
+Virheellinen syöte palauttaa 400 eikä muuta listaa. Testit kattavat
+onnistumisen ja virheellisen syötteen, ja ne menevät läpi paikallisesti ja
+CI:ssä. Frontend näyttää palvelimen palauttaman reseptin, ja lisäys säilyy
+sivun uudelleenlatauksessa. Epäonnistuminen näyttää virheen eikä tyhjennä
+lomaketta. Backendin typecheck, testit ja build sekä frontendin lint ja build
+menevät läpi.
 
-**Commit-ehdotukset:** `feat(frontend): proxy API requests to backend` ja
-`feat(recipes): load recipes from the API`.
+**Commit-ehdotukset:** `feat(recipes): add recipe creation endpoint`,
+`test(recipes): cover recipe creation and validation` ja
+`feat(recipes): save new recipes to the server`.
 Älä tee committia, pushia tai mergeä ilman käyttäjän pyyntöä.
 
 ## Rakennusjärjestys pieninä tehtävinä
@@ -208,7 +216,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
 - [x] **6. Ensimmäinen rajapintatesti ja CI.** Ota Vitest ja Supertest käyttöön,
   testaa GET-reitti ja lisää GitHub Actionsiin lint, tyypintarkistukset, testit
   ja build. Valmis, kun tarkistukset toimivat sekä paikallisesti että GitHubissa.
-- [ ] **7. Frontend hakee backendista.** Lisää palvelumoduuli ja kehitysproxy.
+- [x] **7. Frontend hakee backendista.** Lisää palvelumoduuli ja kehitysproxy.
   Käytä yhtä HTTP-asiakasta (fetch riittää; Axios vain perustellusta syystä).
   Käsittele lataus, tyhjä lista ja verkkovirhe. Valmis, kun selain näyttää
   backendin datan ilman renderöinnin aiheuttamaa jatkuvaa hakua.
@@ -295,9 +303,9 @@ Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** tehtävä 7, frontend hakee backendista. Aloita luomalla
-`feat/frontend-fetch-recipes` ajan tasalla olevasta mainista. Aikataulu on
-noin 1,5 viikkoa jäljessä. Käyttäjä päätti 13.12.2026 pitää alkuperäisen
+**Seuraava toimi:** tehtävä 8, POST ja palvelimelle tallentava lomake.
+Aloita luomalla `feat/create-recipe-api` ajan tasalla olevasta mainista.
+Aikataulu on noin 1,5 viikkoa jäljessä (15.12.: tehtävät 8–23 jäljellä). Käyttäjä päätti 13.12.2026 pitää alkuperäisen
 aikataulun ja 1.0-tavoitteen. Arvioi ennen tehtävää 19, ehtiikö sen tehdä,
 ja päätä karsinnasta silloin käyttäjän kanssa.
 
@@ -436,3 +444,21 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   näppäimistötarkistuksella; 1.0-julkaisu (23) tammikuussa pilotin jälkeen.
   Käyttäjä päätti pitää alkuperäisen aikataulun; karsintaa harkitaan
   ennen tehtävää 19, jos aika ei näytä riittävän.
+
+- 15.12.2026: Tehtävä 7 valmis ja yhdistetty PR:ssä 8:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/8 . Viten `server.proxy`
+  ohjaa `/api`-pyynnöt porttiin 3001. Palvelumoduuli
+  `Frontend/src/services/recipes.ts` (`getRecipes`) hakee reseptit ja heittää
+  virheen, kun `response.ok` on epätosi. App.tsx hakee reseptit `useEffect`illä
+  tyhjällä riippuvuuslistalla; `loading` (alkuarvo true), `loadError` ja
+  try/catch/finally. Näkymässä latausteksti, virheilmoitus ja tyhjän listan
+  teksti; lista piirretään aina, jotta lomakkeella lisätty resepti näkyy myös
+  latausvirheen jälkeen. Käyttäjä toteutti proxyn, palvelumoduulin, efektin
+  ja tilat; avustaja viimeisteli käyttäjän pyynnöstä efektin alkuarvon ja
+  näkymän ehdot. Tarkistukset: tsc -b, lint ja build hyväksytty (avustaja);
+  proxy todennettu curlilla ja käyttäjän selaimessa; käyttäjä vahvisti
+  selaimessa reseptien näkymisen, virheilmoituksen sammutetulla backendilla
+  ja lomakkeen toiminnan. Tyhjän listan ja lataustekstin selainkokeilua ei
+  raportoitu erikseen. CI vihreä PR:ssä. Käyttäjä selitti finallyn tehtävän;
+  täsmennetty, että se ajetaan sekä onnistumisessa että virheessä.
+  Kerrattavaa: JSX:n `&&`-ehdot. Tehtävä 8 aktivoitu, ei aloitettu.
