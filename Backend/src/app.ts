@@ -31,13 +31,40 @@ app.get('/api/recipes', (request, response) => {
 })
 
 app.post('/api/recipes', (request, response) => {
+    const { name, ingredients, preparationTime, instructions } = request.body ?? {}
+
+    if (typeof name !== 'string' || name.trim() === '') {
+        response.status(400).json({ error: 'name is required'})
+        return
+    }
+
+    if (
+        !Array.isArray(ingredients) ||
+        ingredients.length === 0 ||
+        !ingredients.every(
+            (ingredient) => typeof ingredient === 'string' && ingredient.trim() !== ''
+        )
+    ) {
+        response.status(400).json({ error: 'there has to be at least one ingredient'})
+        return
+    }
+
+    if (!Number.isInteger(preparationTime) || preparationTime <= 0) {
+        response.status(400).json({ error: 'preparation time has to be a positive integer'})
+        return
+    }
+
+    if (typeof instructions !== 'string' || instructions.trim() === '') {
+        response.status(400).json({ error: 'instructions are required'})
+        return
+    }
 
     const recipe: Recipe = {
         id: randomUUID(),
-        name: request.body.name,
-        ingredients: request.body.ingredients,
-        preparationTime: request.body.preparationTime,
-        instructions: request.body.instructions,
+        name: name.trim(),
+        ingredients: ingredients.map((ingredient) => ingredient.trim()),
+        preparationTime: preparationTime,
+        instructions: instructions.trim(),
     }
 
     recipes.push(recipe)
