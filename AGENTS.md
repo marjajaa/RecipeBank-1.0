@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 20.12.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
+Päivitetty 20.12.2026 (työtapa ja aikataulu). Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
 Codexin että muiden tätä tiedostoa lukevien tekoälyavustajien kanssa. Jos avustaja
 ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen työtä.
 
@@ -8,8 +8,9 @@ ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen t
 
 Kehittäjä haluaa oppia ohjelmistokehitystä toteuttamalla asiat mahdollisimman
 itsenäisesti. Tavoitteena on julkaista pieni, oikeille käyttäjille soveltuva
-RecipeBank 1.0 ennen 1.1.2027. Toteutusta jatketaan Clauden kanssa joulukuun
-alussa. Käyttäjä päätti 14.11.2026 aloittaa toteutuksen alusta. Vanha koodi ja
+RecipeBank 1.0 tammikuun 2027 lopussa; testiversio julkaistaan tammikuun
+alussa (käyttäjän päätös 20.12.2026, aiempi tavoite oli ennen 1.1.2027).
+Käyttäjä päätti 14.11.2026 aloittaa toteutuksen alusta. Vanha koodi ja
 paikallinen Git-historia poistetaan; säilytetään kansiorakenne, ignore-säännöt
 ja tämä ohje. Älä palauta vanhaa toteutusta tai aloita sen korjauslistasta.
 
@@ -48,6 +49,26 @@ ensin hakua ja ulkoasun viimeistelyä. Älä karsi tiedon pysyvyyttä tai käytt
 8. Päivitä tämän tiedoston tilanne ja merkitse tehtävä tehdyksi vasta, kun
    hyväksymisehdot on todettu täyttyviksi. Kirjaa keskeneräisestä työstä jatkokohta.
 9. Ehdota pientä, kuvaavaa Git-committia. Älä tee committia tai julkaise ilman pyyntöä.
+
+### Työnjako (käyttäjän päätös 20.12.2026)
+
+Kohdat 3–4 ovat oletus vain niissä osissa, jotka käyttäjä toteuttaa itse.
+Muissa osissa avustaja kirjoittaa koodin, ja käyttäjä katselmoi sen.
+
+| Toteuttaja | Osat |
+| --- | --- |
+| **Käyttäjä, avustaja opastaa** | Ensimmäinen Mongoose-malli ja -kysely (9–10); salasanat ja rekisteröityminen (15), kirjautuminen ja JWT (16) sekä reseptin omistajuus (17) |
+| **Avustaja kirjoittaa, käyttäjä katselmoi** | Toistuvat CRUD-reitit ja niiden käyttöliittymä (11–13), testit, konfiguraatio, README, CI, julkaisun asetukset (14), frontendin käyttäjätoiminnot (18), haku (19), Tailwind ja tyylit (20) sekä tuotannon perusteet (21) |
+
+Kun avustaja kirjoittaa koodin:
+
+1. Pidä muutos pienenä ja selitä jokainen muutos: mitä tehtiin ja miksi.
+2. Kysy 1–2 tarkistuskysymystä ennen committia. Jos käyttäjä ei osaa vastata,
+   käy kohta läpi ennen kuin jatkat.
+3. Käyttäjä hyväksyy muutoksen kertomalla omin sanoin, mitä se tekee.
+   Pelkkä "ok" ei riitä hyväksynnäksi.
+4. Jos osa koskettaa käyttäjän itse toteuttamaa aluetta (esimerkiksi
+   tehtävän 21 kirjautumisen yritysrajoitus), kysy ensin, kumpi sen tekee.
 
 Älä lisää uutta kirjastoa vain varmuuden vuoksi. Suosi nykyiseen rakenteeseen
 sopivia ratkaisuja. Opetustilassa pysähtyminen käyttäjän omaa toteutusta varten
@@ -141,9 +162,10 @@ kuunnella porttia. Yhteysosoite tulee ympäristömuuttujasta, ei koodista.
 Epäonnistunut yhteys kirjaa ymmärrettävän virheen ilman salasanaa ja lopettaa
 prosessin. Reseptit ovat vielä muistitaulukossa; mallin käyttö on tehtävä 10.
 
-**Päätettävä ensin käyttäjän kanssa:** MongoDB Atlas (pilvi, ilmainen taso,
-sama palvelu sopii myöhemmin testijulkaisuun) vai paikallinen MongoDB.
-Älä luo tiliä, tietokantaa tai salaisuuksia käyttäjän puolesta.
+**Päätetty 20.12.2026:** MongoDB Atlas (pilvi, ilmainen taso; sama palvelu
+sopii testijulkaisuun). Käyttäjä luo tilin, klusterin, tietokantakäyttäjän
+ja yhteysosoitteen itse. Älä luo tiliä, tietokantaa tai salaisuuksia
+käyttäjän puolesta, äläkä pyydä yhteysosoitetta tai salasanaa keskusteluun.
 
 **Tiedostot:** `Backend/package.json` (mongoose), uusi
 `Backend/.env.example` (muuttujien nimet ilman arvoja), paikallinen
@@ -158,7 +180,7 @@ eivät kuulu koodiin tai Gitiin, `.env` vs. `.env.example`, Mongoosen
 
 **Pienet työaskeleet:**
 
-1. Päivitä main, luo branch ja päätä Atlas vai paikallinen.
+1. Päivitä main ja luo branch. Käyttäjä luo Atlas-klusterin ja tietokantakäyttäjän.
 2. Tarkista Mongoosen nykyinen virallinen asennus- ja yhteysohje sekä
    Node-yhteensopivuus. Asenna `mongoose` tavalliseksi riippuvuudeksi.
 3. Selvitä, miten `.env` luetaan: Node 24:ssä on sisäänrakennettu
@@ -289,25 +311,29 @@ suuntaa antavia, eivät lupaus valmistumisesta. Testejä lisätään jatkuvasti.
 
 | Ajankohta | Tavoite |
 | --- | --- |
-| 14.–30.11.2026 | Rajaus ja valmistelu, haluttaessa frontendin ensimmäiset tehtävät |
-| 1.–6.12.2026 | Frontend, backend, ensimmäinen tietovirta, testit ja CI |
-| 7.–13.12.2026 | MongoDB, reseptien ydintoiminnot ja testijulkaisu |
-| 14.–20.12.2026 | Käyttäjät ja testatut käyttöoikeudet |
-| 21.–27.12.2026 | Käytettävyys ja pieni käyttäjäpilotti |
-| 28.–31.12.2026 | Korjaukset, dokumentointi ja 1.0-julkaisu |
+Päivitetty 20.12.2026 käyttäjän päätöksellä. Toteutuneet: tehtävät 1–8
+valmistuivat 16.11.–20.12.2026.
 
-Aiempi 60–100 tunnin arvio on epävarma uuden aloituksen jälkeen. Arvioi jäljellä
-oleva työ uudestaan ensimmäisen toimivan frontend–backend-tietovirran jälkeen.
-Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
+| Ajankohta | Tavoite |
+| --- | --- |
+| 20.–31.12.2026 | MongoDB, pysyvä tallennus, tarkastelu, muokkaus ja poisto (9–13) |
+| 1.–7.1.2027 | Testijulkaisu (14) |
+| 8.–19.1.2027 | Käyttäjät ja testatut käyttöoikeudet (15–18); 15–17 käyttäjä itse |
+| 20.–24.1.2027 | Haku, Tailwind ja tuotannon perusteet (19–21) |
+| 25.–29.1.2027 | Käyttäjäpilotti ja korjaukset (22) |
+| 30.–31.1.2027 | Dokumentointi ja 1.0-julkaisu (23) |
+
+Toteutunut tahti: tehtävä 7 yksi pitkä työsessio, tehtävä 8 noin neljä päivää
+opastustilassa. Tarkista eteneminen tehtävän 14 jälkeen. Jos käyttäjätehtävät
+15–17 venyvät, karsi ensin hakua (19) ja ulkoasun viimeistelyä (20), älä
+käyttöoikeuksia tai tuotannon turvallisuutta.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** tehtävä 9, MongoDB-yhteys. Päätä ensin käyttäjän kanssa
-Atlas vai paikallinen MongoDB, sitten luo `feat/mongodb-connection` ajan
-tasalla olevasta mainista. Aikataulu on noin 1,5 viikkoa jäljessä
-(20.12.: tehtävät 9–23 jäljellä, 11 päivää vuoden loppuun). Käyttäjä päätti 13.12.2026 pitää alkuperäisen
-aikataulun ja 1.0-tavoitteen. Arvioi ennen tehtävää 19, ehtiikö sen tehdä,
-ja päätä karsinnasta silloin käyttäjän kanssa.
+**Seuraava toimi:** tehtävä 9, MongoDB-yhteys Atlasiin. Luo
+`feat/mongodb-connection` ajan tasalla olevasta mainista. Tehtävässä 9 käyttäjä kirjoittaa yhteyden ja
+avustaja opastaa (ks. työnjako). Aikataulu: tavoite tehtävät 9–13 vuoden
+loppuun, testijulkaisu tammikuun alussa ja 1.0 tammikuun lopussa.
 
 Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
 tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
@@ -484,3 +510,13 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   ratkeaa testitietokannalla tehtävässä 10. Kerrattavaa: ehtojen
   kirjoittaminen "onko arvo huono" -muodossa (`!`, `||`, `every`).
   Tehtävä 9 aktivoitu, ei aloitettu.
+
+- 20.12.2026: Käyttäjä päätti työtavasta ja aikataulusta. Avustaja kirjoittaa
+  toistuvat osat (CRUD-reitit 11–13, testit, konfiguraatio, julkaisu, tyylit)
+  ja selittää ne sekä kysyy tarkistuskysymyksiä; käyttäjä toteuttaa itse
+  ensimmäisen Mongoose-mallin ja -kyselyn sekä salasanat, JWT:n ja
+  omistajuuden (15–17). Uusi aikataulu: 9–13 vuoden loppuun, testijulkaisu
+  tammikuun alussa, 1.0 tammikuun lopussa. Avustajan arvio oli, että 1.0
+  ennen 1.1.2027 ei ollut realistinen ilman käyttöoikeuksien kiirehtimistä.
+  Työnjako ja aikataulutaulukko päivitetty. Tietokannaksi valittu
+  MongoDB Atlas.
