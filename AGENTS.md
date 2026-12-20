@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 15.12.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
+Päivitetty 20.12.2026. Tämä tiedosto ohjaa koko repositorion kehittämistä sekä
 Codexin että muiden tätä tiedostoa lukevien tekoälyavustajien kanssa. Jos avustaja
 ei lue AGENTS.md-tiedostoa automaattisesti, pyydä sitä lukemaan tämä ennen työtä.
 
@@ -131,62 +131,61 @@ valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
 Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
 Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 8 – POST ja palvelimelle tallentava lomake
+## Aktiivinen tehtävä: 9 – MongoDB-yhteys
 
-**Tila:** aktivoitu 15.12.2026, ei aloitettu. Sovelluskoodia ei ole muutettu.
-**Branch:** `feat/create-recipe-api`, luodaan ajan tasalla olevasta mainista.
+**Tila:** aktivoitu 20.12.2026, ei aloitettu. Sovelluskoodia ei ole muutettu.
+**Branch:** `feat/mongodb-connection`, luodaan ajan tasalla olevasta mainista.
 
-**Tavoite:** lomake tallentaa reseptin backendiin. Backend validoi syötteen,
-luo ID:n ja palauttaa luodun reseptin. Frontend lisää listaan vasta palvelimen
-palauttaman reseptin eikä tyhjennä lomaketta epäonnistumisen yhteydessä.
-Tallennus on vielä muistitaulukkoon (häviää backendin uudelleenkäynnistyksessä);
-pysyvä tallennus on tehtävä 10. Ei tietokantaa eikä uusia kirjastoja.
+**Tavoite:** backend yhdistää MongoDB:hen Mongoosella ennen kuin se alkaa
+kuunnella porttia. Yhteysosoite tulee ympäristömuuttujasta, ei koodista.
+Epäonnistunut yhteys kirjaa ymmärrettävän virheen ilman salasanaa ja lopettaa
+prosessin. Reseptit ovat vielä muistitaulukossa; mallin käyttö on tehtävä 10.
 
-**Tiedostot:** `Backend/src/app.ts` (JSON-runko, POST-reitti ja validointi),
-`Backend/src/tests/app.test.ts` (testit), `Frontend/src/services/recipes.ts`
-(uusi luontifunktio) ja `Frontend/src/App.tsx` (lomakkeen lähetys).
+**Päätettävä ensin käyttäjän kanssa:** MongoDB Atlas (pilvi, ilmainen taso,
+sama palvelu sopii myöhemmin testijulkaisuun) vai paikallinen MongoDB.
+Älä luo tiliä, tietokantaa tai salaisuuksia käyttäjän puolesta.
 
-**Opittavat asiat:** `express.json()` ja `request.body`, miksi pyynnön runkoon
-ei voi luottaa TypeScript-tyypin perusteella (ajonaikainen validointi),
-statuskoodit 201 ja 400, ID:n luonti palvelimella (`crypto.randomUUID`),
-Supertestin `.post().send()`, sekä fetchin `method`, `headers`
-(`Content-Type: application/json`) ja `JSON.stringify` frontendissä.
+**Tiedostot:** `Backend/package.json` (mongoose), uusi
+`Backend/.env.example` (muuttujien nimet ilman arvoja), paikallinen
+`Backend/.env` (ei Gitiin; ignore-säännöt ovat jo olemassa),
+`Backend/src/index.ts` (yhteys ennen `listen`iä) ja tarvittaessa pieni
+`Backend/src/config.ts`. `app.ts` ja testit eivät avaa tietokantayhteyttä.
+
+**Opittavat asiat:** ympäristömuuttujat ja `process.env`, miksi salaisuudet
+eivät kuulu koodiin tai Gitiin, `.env` vs. `.env.example`, Mongoosen
+`connect` ja sen virheenkäsittely, miksi yhteys avataan `index.ts`:ssä eikä
+`app.ts`:ssä (testit tuovat appin ilman palvelinta).
 
 **Pienet työaskeleet:**
 
-1. Päivitä main ja luo branch.
-2. Backend: ota JSON-rungon jäsennys käyttöön ja lisää `POST /api/recipes`,
-   joka palauttaa aluksi saamansa rungon. Kokeile curlilla tai REST-työkalulla.
-3. Lisää validointi: nimi ja ohje ei-tyhjiä merkkijonoja, ainekset vähintään
-   yhden ei-tyhjän merkkijonon taulukko, aika positiivinen kokonaisluku.
-   Virheellinen syöte → 400 ja virheviesti. Kelvollinen → luo ID, lisää
-   muistitaulukkoon, palauta 201 ja luotu resepti. Älä hyväksy selaimen ID:tä.
-4. Testit: onnistunut luonti (201, ID olemassa, näkyy GET-haussa) ja vähintään
-   kaksi virheellistä syötettä (400). Typecheck, testit ja build läpi.
-5. Frontend: palvelumoduuliin funktio, joka lähettää uuden reseptin ilman ID:tä
-   ja palauttaa palvelimen reseptin. Epäonnistunut vastaus heittää virheen.
-6. App.tsx: lähetys kutsuu palvelua. Lisää listaan vasta palautettu resepti;
-   tyhjennä kentät vain onnistuessa; näytä virheilmoitus epäonnistuessa.
-   Frontendin oma validointi saa jäädä käyttäjän avuksi.
-7. Kokeile selaimessa: lisäys näkyy myös sivun uudelleenlatauksen jälkeen
-   (kunnes backend käynnistetään uudelleen); sammutettu backend näyttää virheen
-   ja säilyttää lomakkeen tiedot. Lint, build, PR ja CI.
+1. Päivitä main, luo branch ja päätä Atlas vai paikallinen.
+2. Tarkista Mongoosen nykyinen virallinen asennus- ja yhteysohje sekä
+   Node-yhteensopivuus. Asenna `mongoose` tavalliseksi riippuvuudeksi.
+3. Selvitä, miten `.env` luetaan: Node 24:ssä on sisäänrakennettu
+   `--env-file` / `process.loadEnvFile`; tarkista virallinen ohje ja
+   `tsx`-kehitysajon tuki ennen kuin harkitset dotenv-kirjastoa.
+4. Lisää `MONGODB_URI` (ja tarvittaessa `PORT`) `.env.example`iin ilman
+   arvoja ja oikea arvo paikalliseen `.env`iin. Tarkista `git status`,
+   ettei `.env` näy seurattavana.
+5. Yhdistä `index.ts`:ssä ennen `listen`iä. Puuttuva muuttuja ja epäonnistunut
+   yhteys: selkeä virheilmoitus ilman yhteysosoitetta ja prosessin lopetus.
+6. Kokeile: oikea osoite → palvelin käynnistyy; väärä salasana tai osoite →
+   ymmärrettävä virhe; puuttuva muuttuja → oma virheilmoitus. Testit, typecheck
+   ja build menevät läpi ilman tietokantaa.
+7. PR ja CI. CI ei tarvitse tietokantaa tässä tehtävässä.
 
-**Ensimmäinen vihje:** frontend tarkistaa jo syötteen. Miksi backendin pitää
-silti tarkistaa se uudelleen? Kuka muu kuin oma lomakkeesi voi lähettää
-pyynnön osoitteeseen `/api/recipes`?
+**Ensimmäinen vihje:** jos kirjoittaisit Atlasin yhteysosoitteen salasanoineen
+suoraan `index.ts`:ään ja pushaisit sen GitHubiin, kuka voisi nähdä sen?
+Auttaisiko, jos poistaisit sen seuraavassa commitissa?
 
-**Hyväksymisehdot:** POST luo reseptin palvelimen ID:llä ja palauttaa 201.
-Virheellinen syöte palauttaa 400 eikä muuta listaa. Testit kattavat
-onnistumisen ja virheellisen syötteen, ja ne menevät läpi paikallisesti ja
-CI:ssä. Frontend näyttää palvelimen palauttaman reseptin, ja lisäys säilyy
-sivun uudelleenlatauksessa. Epäonnistuminen näyttää virheen eikä tyhjennä
-lomaketta. Backendin typecheck, testit ja build sekä frontendin lint ja build
-menevät läpi.
+**Hyväksymisehdot:** backend yhdistää tietokantaan ympäristömuuttujan
+osoitteella ja käynnistyy. Väärä tai puuttuva osoite antaa ymmärrettävän
+virheen eikä tulosta salasanaa. `.env` ei ole Gitissä, `.env.example` on.
+Backendin typecheck, testit ja build sekä CI menevät läpi.
 
-**Commit-ehdotukset:** `feat(recipes): add recipe creation endpoint`,
-`test(recipes): cover recipe creation and validation` ja
-`feat(recipes): save new recipes to the server`.
+**Commit-ehdotukset:** `chore(backend): add mongoose`,
+`feat(backend): connect to MongoDB on startup` ja
+`docs(backend): document required environment variables`.
 Älä tee committia, pushia tai mergeä ilman käyttäjän pyyntöä.
 
 ## Rakennusjärjestys pieninä tehtävinä
@@ -220,7 +219,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
   Käytä yhtä HTTP-asiakasta (fetch riittää; Axios vain perustellusta syystä).
   Käsittele lataus, tyhjä lista ja verkkovirhe. Valmis, kun selain näyttää
   backendin datan ilman renderöinnin aiheuttamaa jatkuvaa hakua.
-- [ ] **8. POST ja palvelimelle tallentava lomake.** Validoi sallittu syöte
+- [x] **8. POST ja palvelimelle tallentava lomake.** Validoi sallittu syöte
   backendissä ja luo ID palvelimella. Testaa onnistuminen ja virheellinen syöte.
   Valmis, kun frontend lisää vasta palvelimen palauttaman reseptin eikä tyhjennä
   lomaketta epäonnistumisen yhteydessä.
@@ -303,9 +302,10 @@ Alle kymmenellä tunnilla viikossa tavoittele ensin kutsuttua pilottia.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** tehtävä 8, POST ja palvelimelle tallentava lomake.
-Aloita luomalla `feat/create-recipe-api` ajan tasalla olevasta mainista.
-Aikataulu on noin 1,5 viikkoa jäljessä (15.12.: tehtävät 8–23 jäljellä). Käyttäjä päätti 13.12.2026 pitää alkuperäisen
+**Seuraava toimi:** tehtävä 9, MongoDB-yhteys. Päätä ensin käyttäjän kanssa
+Atlas vai paikallinen MongoDB, sitten luo `feat/mongodb-connection` ajan
+tasalla olevasta mainista. Aikataulu on noin 1,5 viikkoa jäljessä
+(20.12.: tehtävät 9–23 jäljellä, 11 päivää vuoden loppuun). Käyttäjä päätti 13.12.2026 pitää alkuperäisen
 aikataulun ja 1.0-tavoitteen. Arvioi ennen tehtävää 19, ehtiikö sen tehdä,
 ja päätä karsinnasta silloin käyttäjän kanssa.
 
@@ -462,3 +462,25 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   raportoitu erikseen. CI vihreä PR:ssä. Käyttäjä selitti finallyn tehtävän;
   täsmennetty, että se ajetaan sekä onnistumisessa että virheessä.
   Kerrattavaa: JSX:n `&&`-ehdot. Tehtävä 8 aktivoitu, ei aloitettu.
+
+- 20.12.2026: Tehtävä 8 valmis ja yhdistetty PR:ssä 10:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/10 . Backend:
+  `express.json()`, `POST /api/recipes`, palvelimen `randomUUID`, kenttien
+  poiminta yksitellen, tekstien trimmaus, 201 luodulle reseptille. Validointi:
+  nimi ja ohje ei-tyhjiä merkkijonoja, ainekset ei-tyhjä taulukko ei-tyhjiä
+  merkkijonoja, aika positiivinen kokonaisluku; virhe → 400 `{ error }` eikä
+  tallennusta; puuttuva runko → 400 (`request.body ?? {}`, oli 500).
+  Frontend: `createRecipe` (nimetty vienti, `Omit<Recipe, 'id'>`), lomake
+  lisää palvelimen palauttaman reseptin ja tyhjentää kentät vain onnistuessa.
+  Käyttäjä toteutti reitin, luonnin, osan validoinnista ja frontendin;
+  avustaja korjasi käyttäjän pyynnöstä ainesten ehdon ja puuttuvan rungon
+  sekä kirjoitti POST-testit. Tarkistukset: backendin typecheck, build ja
+  7 testiä hyväksytty; tahallaan rikottu aikaehto kaatoi kaksi testiä;
+  avustajan curl-kokeilut kymmenellä syötteellä; frontendin tsc -b, lint ja
+  build hyväksytty; käyttäjä vahvisti selaimessa lisäyksen, säilymisen
+  sivun päivityksessä sekä virheilmoituksen ja kenttien säilymisen
+  sammutetulla backendilla. CI vihreä PR:ssä. Tunnettu rajoitus: POST-testit
+  jakavat muistitaulukon GET-testin kanssa ja ovat sen alapuolella;
+  ratkeaa testitietokannalla tehtävässä 10. Kerrattavaa: ehtojen
+  kirjoittaminen "onko arvo huono" -muodossa (`!`, `||`, `every`).
+  Tehtävä 9 aktivoitu, ei aloitettu.
