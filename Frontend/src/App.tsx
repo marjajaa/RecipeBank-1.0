@@ -3,6 +3,7 @@ import type { Recipe } from './types/recipe'
 import { useState, useEffect } from 'react'
 import type { FormEvent } from 'react'
 import getRecipes from './services/recipes'
+import { createRecipe } from './services/recipes'
 
 function App() {
   const [recipes, setRecipes] = useState<Recipe[]>([])
@@ -31,7 +32,7 @@ function App() {
 
   }, [])
 
-  function handleAddRecipe(event: FormEvent<HTMLFormElement>) {
+  async function handleAddRecipe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const ingredientList = ingredients
@@ -55,21 +56,26 @@ function App() {
         return
       }
 
-      const newRecipe: Recipe = {
-        id: crypto.randomUUID(),
+      const newRecipe: Omit<Recipe, 'id'> = {
         name: name.trim(),
         ingredients: ingredientList,
         preparationTime: time,
         instructions: instructions.trim(),
       }
 
-      setRecipes((previousRecipes) => [...previousRecipes, newRecipe])
+      try {
+        const savedRecipe = await createRecipe(newRecipe)
+        setRecipes((previousRecipes) => [...previousRecipes, savedRecipe])
 
-      setError('')
-      setName('')
-      setIngredients('')
-      setPreparationTime('')
-      setInstructions('')
+        setError('')
+        setName('')
+        setIngredients('')
+        setPreparationTime('')
+        setInstructions('')
+
+      } catch {
+        setError('Reseptin tallentaminen epäonnistui.')
+      }
   }
 
   return (
