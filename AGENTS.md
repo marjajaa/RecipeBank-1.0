@@ -152,62 +152,79 @@ valmistusaika kokonaislukuna minuutteina ja ohje monirivisenä tekstinä.
 Lisää tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistajaviittaus.
 Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 9 – MongoDB-yhteys
+## Aktiivinen tehtävä: 10 – Pysyvä tallennus
 
 **Tila:** aktivoitu 20.12.2026, ei aloitettu. Sovelluskoodia ei ole muutettu.
-**Branch:** `feat/mongodb-connection`, luodaan ajan tasalla olevasta mainista.
+**Branch:** `feat/recipe-model`, luodaan ajan tasalla olevasta mainista.
 
-**Tavoite:** backend yhdistää MongoDB:hen Mongoosella ennen kuin se alkaa
-kuunnella porttia. Yhteysosoite tulee ympäristömuuttujasta, ei koodista.
-Epäonnistunut yhteys kirjaa ymmärrettävän virheen ilman salasanaa ja lopettaa
-prosessin. Reseptit ovat vielä muistitaulukossa; mallin käyttö on tehtävä 10.
+**Tavoite:** reseptit tallennetaan MongoDB:hen Mongoose-mallilla, ja
+`app.ts`:n muistitaulukko poistetaan. `GET` ja `POST /api/recipes` toimivat
+kuten ennen: API palauttaa kentät `id` (merkkijono), `name`, `ingredients`,
+`preparationTime` ja `instructions` sekä aikaleimat, ei `_id`- tai `__v`-kenttää.
+Resepti säilyy palvelimen uudelleenkäynnistyksen yli. Rajapintatestit käyttävät
+erillistä testitietokantaa, eivät kehitystietokantaa.
 
-**Päätetty 20.12.2026:** MongoDB Atlas (pilvi, ilmainen taso; sama palvelu
-sopii testijulkaisuun). Käyttäjä luo tilin, klusterin, tietokantakäyttäjän
-ja yhteysosoitteen itse. Älä luo tiliä, tietokantaa tai salaisuuksia
-käyttäjän puolesta, äläkä pyydä yhteysosoitetta tai salasanaa keskusteluun.
+**Työnjako:** käyttäjä kirjoittaa ensimmäisen mallin (skeema, `timestamps`,
+`toJSON`-muunnos) ja reittien kyselyt (`find`, luonti ja tallennus);
+avustaja opastaa. Avustaja kirjoittaa testitietokannan asetukset, testien
+siivouksen ja CI-muutokset sekä selittää ne ja kysyy tarkistuskysymykset.
 
-**Tiedostot:** `Backend/package.json` (mongoose), uusi
-`Backend/.env.example` (muuttujien nimet ilman arvoja), paikallinen
-`Backend/.env` (ei Gitiin; ignore-säännöt ovat jo olemassa),
-`Backend/src/index.ts` (yhteys ennen `listen`iä) ja tarvittaessa pieni
-`Backend/src/config.ts`. `app.ts` ja testit eivät avaa tietokantayhteyttä.
+**Päätettävä tehtävän alussa:** testitietokannan toteutus. Vaihtoehdot:
+(a) `mongodb-memory-server` kehitysriippuvuutena: toimii paikallisesti ja
+CI:ssä ilman salaisuuksia tai verkkoasetuksia; (b) CI:hin MongoDB-
+palvelukontti ja paikallisesti oma testitietokanta Atlasissa (eri tietokannan
+nimi, muuttuja esimerkiksi `MONGODB_TEST_URI`). Atlas CI:ssä vaatisi
+GitHub-salaisuuden ja verkkoavauksen kaikille IP-osoitteille, joten sitä ei
+käytetä. Avustajan suositus on (a); tarkista kirjaston virallinen ohje
+ja Vitest-yhteensopivuus ennen asennusta.
 
-**Opittavat asiat:** ympäristömuuttujat ja `process.env`, miksi salaisuudet
-eivät kuulu koodiin tai Gitiin, `.env` vs. `.env.example`, Mongoosen
-`connect` ja sen virheenkäsittely, miksi yhteys avataan `index.ts`:ssä eikä
-`app.ts`:ssä (testit tuovat appin ilman palvelinta).
+**Tiedostot:** uusi `Backend/src/models/recipe.ts`, `Backend/src/app.ts`
+(muistitaulukko pois, reitit käyttävät mallia), `Backend/src/tests/`
+(testitietokanta, tietokannan tyhjennys testien välillä, GET-testi ei enää
+oleta kahta valmista reseptiä), tarvittaessa `Backend/vitest.config.ts` ja
+`.github/workflows/ci.yml`. Frontendin `Recipe`-tyyppi ei vaadi muutoksia,
+jos `id` säilyy merkkijonona.
+
+**Opittavat asiat:** skeema ja malli, Mongoosen validointi suhteessa reitin
+omaan validointiin (reitin validointi säilyy; skeeman `required` on toinen
+suojakerros), `_id` (ObjectId) vs. API:n `id`, `toJSON`-muunnos, asynkroniset
+reitit Express 5:ssä (hylätty Promise menee virheenkäsittelijälle), miksi
+testit tarvitsevat oman tietokannan ja tyhjennyksen.
 
 **Pienet työaskeleet:**
 
-1. Päivitä main ja luo branch. Käyttäjä luo Atlas-klusterin ja tietokantakäyttäjän.
-2. Tarkista Mongoosen nykyinen virallinen asennus- ja yhteysohje sekä
-   Node-yhteensopivuus. Asenna `mongoose` tavalliseksi riippuvuudeksi.
-3. Selvitä, miten `.env` luetaan: Node 24:ssä on sisäänrakennettu
-   `--env-file` / `process.loadEnvFile`; tarkista virallinen ohje ja
-   `tsx`-kehitysajon tuki ennen kuin harkitset dotenv-kirjastoa.
-4. Lisää `MONGODB_URI` (ja tarvittaessa `PORT`) `.env.example`iin ilman
-   arvoja ja oikea arvo paikalliseen `.env`iin. Tarkista `git status`,
-   ettei `.env` näy seurattavana.
-5. Yhdistä `index.ts`:ssä ennen `listen`iä. Puuttuva muuttuja ja epäonnistunut
-   yhteys: selkeä virheilmoitus ilman yhteysosoitetta ja prosessin lopetus.
-6. Kokeile: oikea osoite → palvelin käynnistyy; väärä salasana tai osoite →
-   ymmärrettävä virhe; puuttuva muuttuja → oma virheilmoitus. Testit, typecheck
-   ja build menevät läpi ilman tietokantaa.
-7. PR ja CI. CI ei tarvitse tietokantaa tässä tehtävässä.
+1. Päivitä main ja luo branch.
+2. Tarkista Mongoosen virallinen skeema- ja malliohje (TypeScript-osuus).
+   Käyttäjä kirjoittaa `models/recipe.ts`:n.
+3. Lisää `toJSON`-muunnos: `_id` → merkkijono `id`, `_id` ja `__v` pois.
+4. Käyttäjä vaihtaa `GET /api/recipes` -reitin käyttämään mallia.
+5. Käyttäjä vaihtaa `POST`-reitin luomaan ja tallentamaan mallin; `randomUUID`
+   ja muistitaulukko poistetaan. Validointi ja 400-vastaukset säilyvät.
+6. Kokeile curlilla ja selaimella: lisäys, palvelimen uudelleenkäynnistys,
+   resepti näkyy edelleen. Tarkista Atlasin Data Explorerista tallennettu
+   dokumentti.
+7. Avustaja: testitietokanta, tyhjennys ja testien päivitys (sovittu
+   vaihtoehto), CI. Testit eivät saa koskea kehitystietokantaan.
+8. Typecheck, testit, build, PR ja CI.
 
-**Ensimmäinen vihje:** jos kirjoittaisit Atlasin yhteysosoitteen salasanoineen
-suoraan `index.ts`:ään ja pushaisit sen GitHubiin, kuka voisi nähdä sen?
-Auttaisiko, jos poistaisit sen seuraavassa commitissa?
+**Ensimmäinen vihje:** muistitaulukossa `recipes.push(recipe)` tapahtui
+heti. Mitä eroa on sillä, että tallennus menee verkon yli Atlasiin? Mitä
+reitin pitää tehdä ennen kuin se vastaa 201, ja mitä jos tallennus epäonnistuu?
 
-**Hyväksymisehdot:** backend yhdistää tietokantaan ympäristömuuttujan
-osoitteella ja käynnistyy. Väärä tai puuttuva osoite antaa ymmärrettävän
-virheen eikä tulosta salasanaa. `.env` ei ole Gitissä, `.env.example` on.
-Backendin typecheck, testit ja build sekä CI menevät läpi.
+**Hyväksymisehdot:** lisätty resepti säilyy backendin uudelleenkäynnistyksen
+yli ja näkyy frontendissä. API palauttaa merkkijono-`id`:n ilman `_id`- ja
+`__v`-kenttiä. Virheellinen syöte palauttaa edelleen 400 eikä tallennu.
+Testit käyttävät erillistä tietokantaa ja menevät läpi paikallisesti ja CI:ssä.
+Backendin typecheck ja build sekä frontendin lint ja build menevät läpi.
 
-**Commit-ehdotukset:** `chore(backend): add mongoose`,
-`feat(backend): connect to MongoDB on startup` ja
-`docs(backend): document required environment variables`.
+**Myöhemmin korjattava (havaittu tehtävässä 9):** Express 5 välittää
+`app.listen`-käynnistysvirheen (esim. varattu portti) callbackille, mutta
+`index.ts` tulostaa silti `Server running`. Korjaa callback käsittelemään
+virhe tehtävän 10 yhteydessä tai viimeistään tehtävässä 21.
+
+**Commit-ehdotukset:** `feat(recipes): add recipe model`,
+`feat(recipes): store recipes in MongoDB` ja
+`test(recipes): use a separate test database`.
 Älä tee committia, pushia tai mergeä ilman käyttäjän pyyntöä.
 
 ## Rakennusjärjestys pieninä tehtävinä
@@ -248,7 +265,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
 
 ### MongoDB ja reseptien ydintoiminnot
 
-- [ ] **9. MongoDB-yhteys.** Lisää Mongoose, ympäristömuuttujat ja salaisuuksista
+- [x] **9. MongoDB-yhteys.** Lisää Mongoose, ympäristömuuttujat ja salaisuuksista
   vapaa `.env.example`. Valmis, kun yhteys ja yhteysvirheen käsittely toimivat.
 - [ ] **10. Pysyvä tallennus.** Korvaa muistitaulukko reseptimallilla. Varmista
   yhtenäinen API:n ID-muoto. Valmis, kun resepti säilyy palvelimen käynnistyksen yli.
@@ -309,9 +326,7 @@ kerralla. Lisää testejä muutosten mukana, kun testityökalut ovat käytössä
 Tarkista eteneminen viikoittain. Uusi alku lisää pohjatyötä; päivämäärät ovat
 suuntaa antavia, eivät lupaus valmistumisesta. Testejä lisätään jatkuvasti.
 
-| Ajankohta | Tavoite |
-| --- | --- |
-Päivitetty 20.12.2026 käyttäjän päätöksellä. Toteutuneet: tehtävät 1–8
+Päivitetty 20.12.2026 käyttäjän päätöksellä. Toteutuneet: tehtävät 1–9
 valmistuivat 16.11.–20.12.2026.
 
 | Ajankohta | Tavoite |
@@ -330,10 +345,12 @@ käyttöoikeuksia tai tuotannon turvallisuutta.
 
 ## Jatkaminen ja toteumaloki
 
-**Seuraava toimi:** tehtävä 9, MongoDB-yhteys Atlasiin. Luo
-`feat/mongodb-connection` ajan tasalla olevasta mainista. Tehtävässä 9 käyttäjä kirjoittaa yhteyden ja
-avustaja opastaa (ks. työnjako). Aikataulu: tavoite tehtävät 9–13 vuoden
-loppuun, testijulkaisu tammikuun alussa ja 1.0 tammikuun lopussa.
+**Seuraava toimi:** tehtävä 10, pysyvä tallennus Mongoose-mallilla. Luo
+`feat/recipe-model` ajan tasalla olevasta mainista ja päätä ensin
+testitietokannan vaihtoehto. Käyttäjä kirjoittaa mallin ja kyselyt, avustaja
+opastaa sekä kirjoittaa testitietokannan asetukset ja CI-muutokset.
+Aikataulu: tavoite tehtävät 10–13 vuoden loppuun, testijulkaisu tammikuun
+alussa ja 1.0 tammikuun lopussa.
 
 Kirjaa valmistuneen tehtävän numero, päivämäärä, ratkaisu lyhyesti,
 tarkistukset tuloksineen ja seuraava keskeneräinen kohta. Päivitä myös aktiivinen
@@ -520,3 +537,30 @@ tehtävä ja tarkistuslista. Vanhan projektin tarkistustulokset eivät koske uut
   ennen 1.1.2027 ei ollut realistinen ilman käyttöoikeuksien kiirehtimistä.
   Työnjako ja aikataulutaulukko päivitetty. Tietokannaksi valittu
   MongoDB Atlas.
+
+- 20.12.2026: Tehtävä 9 valmis ja yhdistetty PR:ssä 13:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/13 . Käyttäjä loi
+  Atlas-klusterin, tietokantakäyttäjän ja paikallisen `Backend/.env`:n.
+  `mongoose` 9.13.6 tavallisena riippuvuutena (Node 24.19 täyttää vaatimuksen
+  >=20.19). `.env` luetaan Noden `--env-file=.env`-valitsimella `dev`- ja
+  `start`-skripteissä; dotenviä ei tarvittu (tsx tukee valitsinta, tarkistettu).
+  `Backend/.env.example` sisältää `MONGODB_URI`-nimen ilman arvoa.
+  `index.ts`: `start`-funktio tarkistaa, että `MONGODB_URI` on ei-tyhjä
+  merkkijono, yhdistää `mongoose.connect`illa ja kutsuu `listen`iä vasta
+  sen jälkeen; puuttuva arvo tai yhteysvirhe tulostaa oman viestin (ja
+  `error.message`n `instanceof Error` -tarkistuksen jälkeen) ilman
+  yhteysosoitetta ja lopettaa koodilla 1. Käyttäjä kirjoitti yhteyskoodin;
+  avustaja kirjoitti käyttäjän pyynnöstä `catch`-lohkon `instanceof`-ehdon ja
+  poisti loppuvälilyönnit. Tarkistukset: typecheck, 7 testiä ja build
+  hyväksytty; puuttuva ja tyhjä muuttuja → oma viesti ja koodi 1 (avustaja,
+  väliaikaisilla env-tiedostoilla); oikealla `.env`:llä palvelin käynnistyi
+  (avustaja); käyttäjä vahvisti väärällä salasanalla oman viestin ja
+  `authentication failed` -syyn ilman salasanaa. `.env` ei ole Gitissä.
+  CI vihreä PR:ssä ilman tietokantaa. Käyttäjä selitti oikein salaisuuksien
+  säilymisen Git-historiassa, riippuvuustyypit ja yhteyden paikan
+  (`index.ts`, koska testit tuovat `app.ts`:n). Kerrattavaa: lopetuskoodia
+  (0 onnistui, muu virhe) lukee prosessin käynnistäjä (shell, npm, CI,
+  julkaisupalvelu), ei MongoDB; `if` ilman aaltosulkeita koskee vain
+  seuraavaa lausetta. Havainto: `listen`-callback ei käsittele
+  käynnistysvirhettä (kirjattu tehtävään 10). Korjattu aikataulutaulukon
+  ylimääräinen otsikkorivi. Tehtävä 10 aktivoitu, ei aloitettu.
