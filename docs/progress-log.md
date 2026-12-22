@@ -221,3 +221,16 @@ tarkistustulokset eivät koske uutta.
   sisällön muuttumattomuus tarkistettu diffillä. Sovelluskoodia ei muutettu,
   joten sovellustarkistuksia ei ajettu. Branch `docs/split-agents-md`.
   Tehtävä 10 edelleen aktiivinen, ei aloitettu.
+
+- 22.12.2026: AGENTS.md:n jako yhdistetty PR:ssä 15:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/15 (CI vihreä). Branchissa
+  `docs/readme` lisätty juureen englanninkielinen README: kuvaus ja tila,
+  toiminnot (muistiin tallennus mainittu rajoituksena), tekninen pino, rakenne,
+  vaatimukset, asennus ja `.env`, käynnistys kahdessa terminaalissa,
+  skriptit ja CI, työtapa ja tunnetut rajoitukset. API-osio jätetty käyttäjän
+  päätöksellä pois toistaiseksi. Frontend/README.md lyhennetty viittaamaan
+  juuren READMEen. Väitteet tarkistettu package.json-, ci.yml-, .gitignore-,
+  index.ts- ja vite.config.ts-tiedostoista; asennusta puhtaalta pohjalta ei
+  kokeiltu. Käyttäjä selitti rajoituksen kertomisen syyn ja yhden ohjelähteen
+  hyödyn; täsmennetty ylläpidon näkökulma. Tehtävän 10 lopussa päivitetään
+  README:n Features- ja Known limitations -kohdat.
