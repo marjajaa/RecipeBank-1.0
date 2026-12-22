@@ -156,6 +156,8 @@ build sekä frontendin lint ja build menevät läpi.
 **Myöhemmin korjattava:** Express 5 välittää `app.listen`-käynnistysvirheen
 (esim. varattu portti) callbackille, mutta `index.ts` tulostaa silti
 `Server running`. Korjaa tässä tehtävässä tai viimeistään tehtävässä 21.
+Päivitä tehtävän lopussa README:n Features- ja Known limitations -kohdat
+(muistiin tallennus -rajoitus pois) sekä testitietokannan ohje.
 
 **Commit-ehdotukset:** `feat(recipes): add recipe model`,
 `feat(recipes): store recipes in MongoDB`, `test(recipes): use a separate test database`.
