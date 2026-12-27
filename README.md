@@ -12,10 +12,8 @@ Working now:
 
 - List recipes fetched from the backend, with loading, empty, and error states.
 - Add a recipe with a name, ingredients (one per line), preparation time in
-  minutes, and instructions. The backend validates the input and creates the ID.
-
-In progress: storing recipes in MongoDB. Until that is done, the backend keeps
-recipes in memory, so they are lost when the backend restarts.
+  minutes, and instructions. The backend validates the input.
+- Recipes are stored in MongoDB and remain after the backend restarts.
 
 Planned for 1.0: viewing a single recipe, editing, deleting, user accounts
 (registration, login, logout), recipes visible only to their owner, name
@@ -67,9 +65,23 @@ cd Backend
 cp .env.example .env
 ```
 
-Set `MONGODB_URI` to your MongoDB connection string. In MongoDB Atlas, you find
-it under **Connect → Drivers**. Replace the password placeholder with your
-database user's password.
+Set both variables to MongoDB connection strings. In MongoDB Atlas, you find
+the connection string under **Connect → Drivers**. Replace the password
+placeholder with your database user's password, and add the database name after
+the host name:
+
+| Variable | Used by | Example database name |
+| --- | --- | --- |
+| `MONGODB_URI` | The application (`npm run dev`, `npm start`) | `.../recipebank` |
+| `MONGODB_TEST_URI` | The API tests (`npm test`) | `.../recipebank-test` |
+
+```text
+MONGODB_URI="mongodb+srv://<user>:<password>@<cluster-host>.mongodb.net/recipebank"
+```
+
+The tests delete all data in the test database before each test. They refuse
+to run if `MONGODB_TEST_URI` is missing or the same as `MONGODB_URI`, so the
+development data stays safe. Atlas creates both databases on the first write.
 
 `.env` contains secrets. It is ignored by Git; never commit it.
 
@@ -105,7 +117,7 @@ Backend (`Backend/`):
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the development server and restart it on changes |
-| `npm test` | Run API tests |
+| `npm test` | Run API tests against the test database |
 | `npm run typecheck` | Type-check the source code and tests |
 | `npm run build` | Compile the production build into `dist/` |
 | `npm start` | Run the production build |
@@ -120,8 +132,9 @@ Frontend (`Frontend/`):
 | `npm run preview` | Preview the production build locally |
 
 GitHub Actions runs the backend type check, tests, and build, and the frontend
-lint and build, for every pull request and push to `main`. Passing checks do not
-replace trying the application in a browser.
+lint and build, for every pull request and push to `main`. In CI, the tests use
+a temporary MongoDB container instead of Atlas. Passing checks do not replace
+trying the application in a browser.
 
 ## Development workflow
 
@@ -138,7 +151,6 @@ The roadmap is in [docs/roadmap.md](docs/roadmap.md) and the progress log in
 
 ## Known limitations
 
-- Recipes are not yet stored permanently (see Features).
 - There are no user accounts or access control yet. Do not store private data.
 - The application has not been deployed online yet. Deployment instructions
   will be added with the test release.
