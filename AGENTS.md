@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 21.12.2026. Ohjaa Codexia, Claude Codea ja muita avustajia.
+Päivitetty 27.12.2026. Ohjaa Codexia, Claude Codea ja muita avustajia.
 Lue tarvittaessa (älä tuo `@`-viittauksella, ettei niitä ladata joka kerta):
 `docs/roadmap.md` (tehtävien 11–23 kuvaukset, uutta tehtävää aktivoitaessa) ja
 `docs/progress-log.md` (toteumaloki ja aiemmat päätökset).
@@ -106,61 +106,48 @@ omaa toteutusta varten on tarkoituksellista, ei syy tehdä vaihetta hänen puole
   teksti) sekä tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistaja.
   Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 10 – Pysyvä tallennus
+## Aktiivinen tehtävä: 11 – Reseptin tarkastelu
 
-**Tila:** aktivoitu 20.12.2026, ei aloitettu.
-**Branch:** `feat/recipe-model` ajan tasalla olevasta mainista.
+**Tila:** aktivoitu 27.12.2026, ei aloitettu.
+**Branch:** `feat/recipe-details` ajan tasalla olevasta mainista.
 
-**Tavoite:** reseptit tallennetaan MongoDB:hen Mongoose-mallilla, ja `app.ts`:n
-muistitaulukko poistetaan. `GET` ja `POST /api/recipes` toimivat kuten ennen;
-API palauttaa `id`:n merkkijonona, reseptin kentät ja aikaleimat, ei `_id`:tä
-eikä `__v`:tä. Resepti säilyy palvelimen uudelleenkäynnistyksen yli.
-Rajapintatestit käyttävät erillistä testitietokantaa.
+**Tavoite:** käyttäjä voi avata listasta yhden reseptin ja nähdä sen kaikki
+tiedot (nimi, ainekset, valmistusaika, ohjeet). Backendiin `GET
+/api/recipes/:id`: löytyvä resepti 200, tuntematon mutta muodoltaan kelvollinen
+tunniste 404 ja virheellinen tunniste (ei ObjectId) 400.
 
-**Työnjako:** käyttäjä kirjoittaa mallin (skeema, `timestamps`, `toJSON`) ja
-reittien kyselyt; avustaja opastaa. Avustaja kirjoittaa testitietokannan,
-testien siivouksen ja CI-muutokset sekä kysyy tarkistuskysymykset.
+**Työnjako:** avustaja kirjoittaa reitin, testit, palvelufunktion ja
+käyttöliittymän; käyttäjä katselmoi ja vastaa tarkistuskysymyksiin.
 
-**Päätettävä alussa:** testitietokanta. (a) `mongodb-memory-server`
-kehitysriippuvuutena, toimii paikallisesti ja CI:ssä ilman salaisuuksia;
-(b) CI:hin MongoDB-palvelukontti ja paikallisesti erillinen Atlas-tietokanta
-(`MONGODB_TEST_URI`). Atlasia ei käytetä CI:ssä (salaisuus ja avoin IP-lista).
-Suositus (a); tarkista virallinen ohje ja Vitest-yhteensopivuus ennen asennusta.
+**Päätettävä alussa:** miten yksittäinen resepti näytetään. (a) Reactin oma
+tila `App.tsx`:ssä (valittu resepti, paluu listaan), ei uutta kirjastoa;
+(b) React Router, jolloin reseptillä on oma osoite ja se säilyy
+uudelleenlatauksessa. Suositus (a) aikataulun ja pinon rajauksen vuoksi;
+(b) myöhemmin tarvittaessa.
 
-**Tiedostot:** uusi `Backend/src/models/recipe.ts`, `Backend/src/app.ts`,
-`Backend/src/tests/` (testitietokanta, tyhjennys testien välillä, GET-testi ei
-oleta valmiita reseptejä), tarvittaessa `Backend/vitest.config.ts` ja `ci.yml`.
-Frontendin `Recipe`-tyyppi ei muutu, jos `id` säilyy merkkijonona.
+**Tiedostot:** `Backend/src/app.ts`, `Backend/src/tests/app.test.ts`,
+`Frontend/src/services/recipes.ts`, `Frontend/src/App.tsx` ja uusi
+näkymäkomponentti `Frontend/src/components/`-kansioon, tarvittaessa
+`RecipeCard.tsx` ja CSS.
 
-**Opittavat asiat:** skeema ja malli; skeeman `required` toisena suojakerroksena
-reitin validoinnin rinnalla; `_id` (ObjectId) vs. `id`; `toJSON`; asynkroniset
-reitit Express 5:ssä; miksi testit tarvitsevat oman tietokannan ja tyhjennyksen.
+**Opittavat asiat:** reitin parametri `request.params`; `findById`; miksi
+virheellinen ObjectId on eri tilanne kuin puuttuva resepti (400 vs. 404) ja
+miten se tunnistetaan (`mongoose.isValidObjectId` tai `CastError`);
+lataus- ja virhetila yhden reseptin haussa.
 
-**Työaskeleet:** (1) Käyttäjä kirjoittaa mallin Mongoosen virallisen
-TypeScript-ohjeen pohjalta ja lisää `toJSON`-muunnoksen. (2) Käyttäjä vaihtaa
-`GET`- ja `POST`-reitit käyttämään mallia; `randomUUID` ja muistitaulukko pois,
-validointi ja 400-vastaukset säilyvät. (3) Kokeilu curlilla, selaimella ja
-Atlasin Data Explorerilla, myös uudelleenkäynnistyksen jälkeen. (4) Avustaja:
-testitietokanta, tyhjennys, testit ja CI. (5) Tarkistukset, PR ja CI.
+**Työaskeleet:** (1) Päätös näkymätavasta. (2) Avustaja: reitti ja testit
+(200, 404, 400). (3) Avustaja: palvelufunktio ja näkymä lataus- ja
+virhetiloineen. (4) Kokeilu curlilla ja selaimella, myös puhelimen
+leveydellä. (5) Tarkistuskysymykset, commitit, PR ja CI.
 
-**Ensimmäinen vihje:** muistitaulukossa `recipes.push(recipe)` tapahtui heti.
-Mitä eroa on sillä, että tallennus menee verkon yli Atlasiin? Mitä reitin pitää
-tehdä ennen kuin se vastaa 201, ja mitä jos tallennus epäonnistuu?
+**Hyväksymisehdot:** listasta avattu resepti näyttää kaikki kentät ja
+listaan pääsee takaisin. API palauttaa 200, 404 ja 400 kuvatusti ja ilman
+`_id`:tä ja `__v`:tä. Uudet testit kattavat kaikki kolme tapausta. Backendin
+typecheck, testit ja build sekä frontendin lint ja build menevät läpi
+paikallisesti ja CI:ssä.
 
-**Hyväksymisehdot:** lisätty resepti säilyy uudelleenkäynnistyksen yli ja näkyy
-frontendissä. API palauttaa merkkijono-`id`:n ilman `_id`:tä ja `__v`:tä.
-Virheellinen syöte palauttaa 400 eikä tallennu. Testit käyttävät erillistä
-tietokantaa ja menevät läpi paikallisesti ja CI:ssä. Backendin typecheck ja
-build sekä frontendin lint ja build menevät läpi.
-
-**Myöhemmin korjattava:** Express 5 välittää `app.listen`-käynnistysvirheen
-(esim. varattu portti) callbackille, mutta `index.ts` tulostaa silti
-`Server running`. Korjaa tässä tehtävässä tai viimeistään tehtävässä 21.
-Päivitä tehtävän lopussa README:n Features- ja Known limitations -kohdat
-(muistiin tallennus -rajoitus pois) sekä testitietokannan ohje.
-
-**Commit-ehdotukset:** `feat(recipes): add recipe model`,
-`feat(recipes): store recipes in MongoDB`, `test(recipes): use a separate test database`.
+**Commit-ehdotukset:** `feat(recipes): add recipe details endpoint`,
+`feat(frontend): show recipe details`.
 
 ## Tehtävälista
 
@@ -170,8 +157,9 @@ tiedostossa `docs/roadmap.md`. Lisää testejä muutosten mukana.
 - [x] **1–9.** Frontend-pohja, lista, lomake, Express-pohja, GET, testit ja CI,
   frontendin haku, POST ja MongoDB-yhteys. Valmiit 16.11.–20.12.2026,
   ks. `docs/progress-log.md`.
-- [ ] **10. Pysyvä tallennus** (aktiivinen, ks. yllä).
-- [ ] **11–14.** Reseptin tarkastelu, muokkaus, poisto ja testijulkaisu.
+- [x] **10. Pysyvä tallennus.** Valmis 27.12.2026, ks. `docs/progress-log.md`.
+- [ ] **11. Reseptin tarkastelu** (aktiivinen, ks. yllä).
+- [ ] **12–14.** Muokkaus, poisto ja testijulkaisu.
 - [ ] **15–18.** Rekisteröityminen, kirjautuminen ja JWT, omistajuus
   (15–17 käyttäjä itse) sekä käyttäjätoiminnot frontendissä.
 - [ ] **19–23.** Nimihaku (karsittavissa), Tailwind ja käytettävyys, tuotannon
@@ -196,8 +184,8 @@ Jos 15–17 venyvät, karsi ensin hakua (19) ja ulkoasun viimeistelyä (20),
 
 ## Jatkaminen
 
-**Seuraava toimi:** tehtävä 10. Luo `feat/recipe-model` ajan tasalla olevasta
-mainista ja päätä ensin testitietokannan vaihtoehto.
+**Seuraava toimi:** tehtävä 11. Luo `feat/recipe-details` ajan tasalla olevasta
+mainista ja päätä ensin, näytetäänkö resepti Reactin tilalla vai reitittimellä.
 
 Kun tehtävä valmistuu: merkitse se tehtävälistaan, kirjaa numero, päivämäärä,
 ratkaisu, tarkistukset tuloksineen ja jatkokohta tiedostoon

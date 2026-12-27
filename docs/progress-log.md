@@ -234,3 +234,31 @@ tarkistustulokset eivät koske uutta.
   kokeiltu. Käyttäjä selitti rajoituksen kertomisen syyn ja yhden ohjelähteen
   hyödyn; täsmennetty ylläpidon näkökulma. Tehtävän 10 lopussa päivitetään
   README:n Features- ja Known limitations -kohdat.
+
+- 27.12.2026: Tehtävä 10 valmis ja yhdistetty PR:ssä 17:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/17 . Käyttäjä kirjoitti
+  `Backend/src/models/recipe.ts`:n (skeema, `required`, `timestamps`,
+  `toJSON`-muunnos destrukturoinnilla, koska `delete` ei käy TypeScriptissä;
+  avustaja korjasi pyynnöstä skeeman argumentit ja antoi transform-esimerkin)
+  sekä reittien kyselyt (GET `find()`, POST `new Recipe` + `await save()`);
+  muistitaulukko, `randomUUID` ja `types/recipe.ts` poistettu, validointi ja
+  400-vastaukset ennallaan. Kehityskanta `recipebank`, testikanta
+  `recipebank-test`. Testitietokanta käyttäjän päätöksellä: paikallisesti
+  Atlas (`MONGODB_TEST_URI`), CI:ssä `mongo:8`-palvelukontti;
+  `mongodb-memory-server` hylätty. Avustaja kirjoitti `vitest.config.ts`:n
+  (`.env` `process.loadEnvFile`illä, tiedostot peräkkäin), `tests/setup.ts`:n
+  (ajo estetään, jos testiosoite puuttuu tai on sama kuin `MONGODB_URI`;
+  kokoelmat tyhjennetään ennen jokaista testiä), päivitetyt testit (8),
+  CI-muutoksen, `.env.example`n, `listen`-callbackin virheenkäsittelyn
+  (varattu portti → oma viesti ja koodi 1) ja README-päivityksen.
+  Tarkistukset: curl POST 201 (trimmaus, `id`, aikaleimat, ei `_id`/`__v`),
+  tyhjät ainekset 400, resepti säilyi uudelleenkäynnistyksen yli; käyttäjä
+  vahvisti selaimessa; suojaukset, rikottu `toJSON` ja varattu portti
+  kokeiltu; paikallisesti typecheck, 8/8 testiä ja build ok; CI vihreä
+  (backend 8/8 Mongo-konttia vasten, frontend lint ja build). Käyttäjä
+  selitti tyhjennyksen ja suojauksen tarpeen sekä paikallisen ja CI:n
+  tietokannan eron. Kerrattavaa: samaan kantaan osoittava testiosoite
+  tyhjentäisi kehityskannan pysyvästi; `localhost` tarkoittaa konetta, jolla
+  koodi ajetaan (CI:ssä GitHubin palvelin, jolle `services:` käynnistää
+  kontin), ja CI saa osoitteen työnkulun `env:`-kohdasta. Tehtävä 11
+  aktivoitu, ei aloitettu.
