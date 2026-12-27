@@ -14,8 +14,16 @@ const start = async () => {
     try {
         await mongoose.connect(MONGODB_URI)
 
-        app.listen(PORT, () => {
-            console.log('Server running on port 3001')
+        // Express 5 passes a startup error (for example a port that is
+        // already in use) to this callback.
+        app.listen(PORT, (error) => {
+            if (error) {
+                console.error(`Palvelimen käynnistys portissa ${PORT} epäonnistui.`)
+                console.error(error.message)
+                process.exit(1)
+            }
+
+            console.log(`Server running on port ${PORT}`)
         })
 
     } catch (error) {
