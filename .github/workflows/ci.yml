@@ -16,6 +16,22 @@ jobs:
       run:
         working-directory: Backend
 
+    # A temporary MongoDB for the API tests. It exists only during this job,
+    # so CI needs no Atlas secrets or network access to Atlas.
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      MONGODB_TEST_URI: mongodb://localhost:27017/recipebank-test
+
     steps:
       - uses: actions/checkout@v7
       - name: Use Node.js 24

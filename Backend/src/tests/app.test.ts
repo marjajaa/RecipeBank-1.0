@@ -1,4 +1,5 @@
 import app from '../app.js'
+import Recipe from '../models/recipe.js'
 import { expect, test, describe } from 'vitest'
 import request from 'supertest'
 
@@ -11,7 +12,29 @@ describe('GET /api/health', () => {
 })
 
 describe('GET /api/recipes', () => {
-    test('returns two recipes as JSON with the agreed fields and different ids', async () => {
+    test('returns an empty list when there are no recipes', async () => {
+        const response = await request(app).get('/api/recipes')
+
+        expect(response.statusCode).toBe(200)
+        expect(response.body).toEqual([])
+    })
+
+    test('returns saved recipes as JSON with the agreed fields', async () => {
+        await Recipe.create([
+            {
+                name: 'Tomaattipasta',
+                ingredients: ['tomaatti', 'pasta'],
+                preparationTime: 10,
+                instructions: 'Keitä pasta ja lisää tomaatit.',
+            },
+            {
+                name: 'Keitto',
+                ingredients: ['tomaatti', 'peruna'],
+                preparationTime: 15,
+                instructions: 'Keitä perunat ja lisää tomaatit.',
+            },
+        ])
+
         const response = await request(app).get('/api/recipes')
         expect(response.statusCode).toBe(200)
 
@@ -20,11 +43,15 @@ describe('GET /api/recipes', () => {
         expect(response.body[0].id).not.toBe(response.body[1].id)
 
         for (const recipe of response.body) {
-            expect(recipe).toHaveProperty('id')
+            expect(typeof recipe.id).toBe('string')
             expect(recipe).toHaveProperty('name')
             expect(recipe).toHaveProperty('ingredients')
             expect(recipe).toHaveProperty('preparationTime')
             expect(recipe).toHaveProperty('instructions')
+            expect(recipe).toHaveProperty('createdAt')
+            expect(recipe).toHaveProperty('updatedAt')
+            expect(recipe).not.toHaveProperty('_id')
+            expect(recipe).not.toHaveProperty('__v')
         }
     })
 })
@@ -57,10 +84,11 @@ describe('POST /api/recipes', () => {
         expect(response.body.id).not.toBe('hack')
         expect(response.body.name).toBe('Pannukakku')
         expect(response.body.ingredients).toEqual(['maito', 'jauhot'])
+        expect(response.body).not.toHaveProperty('_id')
+        expect(response.body).not.toHaveProperty('__v')
 
-        const listResponse = await request(app).get('/api/recipes')
-        const ids = listResponse.body.map((recipe: { id: string }) => recipe.id)
-        expect(ids).toContain(response.body.id)
+        const savedRecipe = await Recipe.findById(response.body.id)
+        expect(savedRecipe?.name).toBe('Pannukakku')
     })
 
     test('rejects a recipe with an empty name', async () => {
