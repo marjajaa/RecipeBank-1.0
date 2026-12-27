@@ -1,5 +1,6 @@
 import app from '../app.js'
 import Recipe from '../models/recipe.js'
+import mongoose from 'mongoose'
 import { expect, test, describe } from 'vitest'
 import request from 'supertest'
 
@@ -52,6 +53,51 @@ describe('GET /api/recipes', () => {
             expect(recipe).toHaveProperty('updatedAt')
             expect(recipe).not.toHaveProperty('_id')
             expect(recipe).not.toHaveProperty('__v')
+        }
+    })
+})
+
+describe('GET /api/recipes/:id', () => {
+    test('returns the recipe with the agreed fields', async () => {
+        const recipe = await Recipe.create({
+            name: 'Tomaattipasta',
+            ingredients: ['tomaatti', 'pasta'],
+            preparationTime: 10,
+            instructions: 'Keitä pasta ja lisää tomaatit.',
+        })
+
+        const response = await request(app).get(`/api/recipes/${recipe.id}`)
+
+        expect(response.statusCode).toBe(200)
+        expect(response.headers['content-type']).toMatch('json')
+        expect(response.body).toMatchObject({
+            id: recipe.id,
+            name: 'Tomaattipasta',
+            ingredients: ['tomaatti', 'pasta'],
+            preparationTime: 10,
+            instructions: 'Keitä pasta ja lisää tomaatit.',
+        })
+        expect(response.body).toHaveProperty('createdAt')
+        expect(response.body).toHaveProperty('updatedAt')
+        expect(response.body).not.toHaveProperty('_id')
+        expect(response.body).not.toHaveProperty('__v')
+    })
+
+    test('returns 404 for a well-formed id that does not exist', async () => {
+        const unknownId = new mongoose.Types.ObjectId().toString()
+
+        const response = await request(app).get(`/api/recipes/${unknownId}`)
+
+        expect(response.statusCode).toBe(404)
+        expect(response.body).toHaveProperty('error')
+    })
+
+    test('returns 400 for a malformed id', async () => {
+        for (const malformedId of ['not-an-id', '123', '123456789012']) {
+            const response = await request(app).get(`/api/recipes/${malformedId}`)
+
+            expect(response.statusCode).toBe(400)
+            expect(response.body).toHaveProperty('error')
         }
     })
 })

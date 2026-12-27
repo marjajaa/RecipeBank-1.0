@@ -1,0 +1,4 @@
+/* Keep the line breaks the user wrote in the instructions. */
+.recipe-instructions {
+  white-space: pre-line;
+}

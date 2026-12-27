@@ -108,7 +108,17 @@ omaa toteutusta varten on tarkoituksellista, ei syy tehdä vaihetta hänen puole
 
 ## Aktiivinen tehtävä: 11 – Reseptin tarkastelu
 
-**Tila:** aktivoitu 27.12.2026, ei aloitettu.
+**Tila:** aloitettu 27.12.2026. Askel 2 (avustaja): reitti
+`isObjectIdOrHexString`-tarkistuksella ja 3 testiä, 11/11 läpi; tarkistuksen
+poisto kaataa 400-testin (500). Mongoose 9 ei hyväksy 12-merkkisiä
+merkkijonoja ObjectId:ksi. Askel 3: `react-router` 8.5.5 (Node >=22.22,
+React >=19.2.7). Askel 4 (avustaja): `getRecipe` (400/404 → `null`, muut
+virheet heitetään), `BrowserRouter` `main.tsx`:ssä, reitit `/`,
+`/recipes/:id` ja `*`, `RecipeDetails.tsx` (lataus, ei löytynyt, virhe,
+`ignore`-lippu), `RecipeCard` tiivistetty linkiksi, `.recipe-instructions`.
+Lint ja build ok; proxyn kautta 200/404/400. Odottaa: käyttäjän
+selainkokeilu (myös puhelimen leveys, takaisin-nappi, uudelleenlataus),
+tarkistuskysymykset, commitit, PR ja CI.
 **Branch:** `feat/recipe-details` ajan tasalla olevasta mainista.
 
 **Tavoite:** käyttäjä voi avata listasta yhden reseptin ja nähdä sen kaikki
@@ -119,11 +129,9 @@ tunniste 404 ja virheellinen tunniste (ei ObjectId) 400.
 **Työnjako:** avustaja kirjoittaa reitin, testit, palvelufunktion ja
 käyttöliittymän; käyttäjä katselmoi ja vastaa tarkistuskysymyksiin.
 
-**Päätettävä alussa:** miten yksittäinen resepti näytetään. (a) Reactin oma
-tila `App.tsx`:ssä (valittu resepti, paluu listaan), ei uutta kirjastoa;
-(b) React Router, jolloin reseptillä on oma osoite ja se säilyy
-uudelleenlatauksessa. Suositus (a) aikataulun ja pinon rajauksen vuoksi;
-(b) myöhemmin tarvittaessa.
+**Näkymätapa (käyttäjän päätös 27.12.2026):** React Router, jotta puhelimen
+takaisin-nappi ja uudelleenlataus toimivat ja tulevat näkymät (muokkaus,
+kirjautuminen) mahtuvat samaan ratkaisuun. Tila `App.tsx`:ssä hylättiin.
 
 **Tiedostot:** `Backend/src/app.ts`, `Backend/src/tests/app.test.ts`,
 `Frontend/src/services/recipes.ts`, `Frontend/src/App.tsx` ja uusi
@@ -135,7 +143,7 @@ virheellinen ObjectId on eri tilanne kuin puuttuva resepti (400 vs. 404) ja
 miten se tunnistetaan (`mongoose.isValidObjectId` tai `CastError`);
 lataus- ja virhetila yhden reseptin haussa.
 
-**Työaskeleet:** (1) Päätös näkymätavasta. (2) Avustaja: reitti ja testit
+**Työaskeleet:** (1) Päätös näkymätavasta (tehty). (2) Avustaja: reitti ja testit
 (200, 404, 400). (3) Avustaja: palvelufunktio ja näkymä lataus- ja
 virhetiloineen. (4) Kokeilu curlilla ja selaimella, myös puhelimen
 leveydellä. (5) Tarkistuskysymykset, commitit, PR ja CI.
