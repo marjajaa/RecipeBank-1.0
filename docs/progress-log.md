@@ -262,3 +262,31 @@ tarkistustulokset eivät koske uutta.
   koodi ajetaan (CI:ssä GitHubin palvelin, jolle `services:` käynnistää
   kontin), ja CI saa osoitteen työnkulun `env:`-kohdasta. Tehtävä 11
   aktivoitu, ei aloitettu.
+
+- 27.12.2026: Tehtävä 10 suljettu PR:ssä 18 (dokumentit). Käyttäjä valitsi
+  tehtävään 11 React Routerin Reactin oman tilan sijaan (takaisin-nappi,
+  uudelleenlataus, tulevat näkymät); avustaja muutti aiemman suosituksensa.
+
+- 27.12.2026: Tehtävä 11 valmis ja yhdistetty PR:ssä 19:
+  https://github.com/marjajaa/RecipeBank-1.0/pull/19 . Avustaja kirjoitti
+  kaiken, käyttäjä katselmoi. Backend: `GET /api/recipes/:id`;
+  `mongoose.isObjectIdOrHexString` → 400, `findById` `null` → 404, muuten 200;
+  kolme testiä (yhteensä 11). Avustajan väite, että `isValidObjectId`
+  hyväksyisi 12-merkkisen merkkijonon, osoittautui kokeilla vääräksi
+  Mongoose 9.13.6:ssa; kommentti poistettu. Frontend: `react-router` 8.5.5
+  (vaatii Node >=22.22 ja React >=19.2.7, tarkistettu npm-rekisteristä),
+  `BrowserRouter` `main.tsx`:ssä, reitit `/`, `/recipes/:id` ja `*`;
+  `getRecipe` palauttaa 400/404:lle `null` ja heittää muut virheet;
+  `RecipeDetails` (lataus, ei löytynyt, virhe, `ignore`-lippu); listakortti
+  tiivistetty nimilinkiksi ja valmistusajaksi; `.recipe-instructions`
+  (`white-space: pre-line`). Tarkistukset: typecheck, 11/11 testiä ja build;
+  tarkistuksen poisto kaatoi 400-testin (500); lint ja build; Viten proxyn
+  kautta 200/404/400 ja frontendin osoitteet palauttavat `index.html`:n;
+  käyttäjä vahvisti selaimessa; CI vihreä (backend 11/11). Paikallinen
+  testiajo vaati ensin käyttäjän IP-osoitteen lisäämisen Atlasiin.
+  Kerrattavaa: väärämuotoinen tunniste ilman tarkistusta → `CastError` →
+  500 (ei 404); `null` tavalliselle "ei ole" -tulokselle, poikkeus vialle;
+  "Sivua ei löytynyt" (`*`-reitti) vs. "Reseptiä ei löytynyt"
+  (`RecipeDetails`); lukitustiedosto takaa samat versiot (`npm ci`).
+  Tehtävään 14 kirjattu `index.html`-paluu frontendin osoitteille.
+  Tehtävä 12 aktivoitu, ei aloitettu.

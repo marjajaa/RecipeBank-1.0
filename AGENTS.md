@@ -91,8 +91,9 @@ omaa toteutusta varten on tarkoituksellista, ei syy tehdä vaihetta hänen puole
 
 - Frontend ja backend samassa repossa erillisinä Node-projekteina
   (`Frontend/`, `Backend/`). Node 24.
-- **Frontend:** React + TypeScript + Vite, Reactin oma tila, `fetch`
-  palvelumoduulissa `src/services/`, Viten proxy `/api` → portti 3001.
+- **Frontend:** React + TypeScript + Vite, Reactin oma tila, React Router
+  (`react-router`, reitit `App.tsx`:ssä), `fetch` palvelumoduulissa
+  `src/services/`, Viten proxy `/api` → portti 3001.
   Tarkistukset: `npm run lint`, `npm run build` (sisältää `tsc -b`).
 - **Backend:** Express 5 + TypeScript, sovellus `src/app.ts` ja käynnistys
   `src/index.ts`. MongoDB Atlas + Mongoose; `MONGODB_URI` luetaan `.env`:stä
@@ -106,56 +107,51 @@ omaa toteutusta varten on tarkoituksellista, ei syy tehdä vaihetta hänen puole
   teksti) sekä tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistaja.
   Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 11 – Reseptin tarkastelu
+## Aktiivinen tehtävä: 12 – Reseptin muokkaus
 
-**Tila:** aloitettu 27.12.2026. Askel 2 (avustaja): reitti
-`isObjectIdOrHexString`-tarkistuksella ja 3 testiä, 11/11 läpi; tarkistuksen
-poisto kaataa 400-testin (500). Mongoose 9 ei hyväksy 12-merkkisiä
-merkkijonoja ObjectId:ksi. Askel 3: `react-router` 8.5.5 (Node >=22.22,
-React >=19.2.7). Askel 4 (avustaja): `getRecipe` (400/404 → `null`, muut
-virheet heitetään), `BrowserRouter` `main.tsx`:ssä, reitit `/`,
-`/recipes/:id` ja `*`, `RecipeDetails.tsx` (lataus, ei löytynyt, virhe,
-`ignore`-lippu), `RecipeCard` tiivistetty linkiksi, `.recipe-instructions`.
-Lint ja build ok; proxyn kautta 200/404/400. Odottaa: käyttäjän
-selainkokeilu (myös puhelimen leveys, takaisin-nappi, uudelleenlataus),
-tarkistuskysymykset, commitit, PR ja CI.
-**Branch:** `feat/recipe-details` ajan tasalla olevasta mainista.
+**Tila:** aktivoitu 27.12.2026, ei aloitettu.
+**Branch:** `feat/recipe-editing` ajan tasalla olevasta mainista.
 
-**Tavoite:** käyttäjä voi avata listasta yhden reseptin ja nähdä sen kaikki
-tiedot (nimi, ainekset, valmistusaika, ohjeet). Backendiin `GET
-/api/recipes/:id`: löytyvä resepti 200, tuntematon mutta muodoltaan kelvollinen
-tunniste 404 ja virheellinen tunniste (ei ObjectId) 400.
+**Tavoite:** käyttäjä voi muokata reseptiä reseptisivulta avautuvalla,
+valmiiksi täytetyllä lomakkeella. Backendiin `PUT /api/recipes/:id`:
+onnistunut päivitys 200 ja päivitetty resepti (`updatedAt` muuttuu),
+virheellinen syöte 400 eikä muuta tallennettua reseptiä, tuntematon tunniste
+404 ja virheellinen tunniste 400 kuten GET-reitissä.
 
 **Työnjako:** avustaja kirjoittaa reitin, testit, palvelufunktion ja
 käyttöliittymän; käyttäjä katselmoi ja vastaa tarkistuskysymyksiin.
 
-**Näkymätapa (käyttäjän päätös 27.12.2026):** React Router, jotta puhelimen
-takaisin-nappi ja uudelleenlataus toimivat ja tulevat näkymät (muokkaus,
-kirjautuminen) mahtuvat samaan ratkaisuun. Tila `App.tsx`:ssä hylättiin.
+**Päätettävä alussa:** (1) `PUT` (koko resepti korvataan, lomake lähettää
+kaikki kentät) vai `PATCH` (vain muuttuneet kentät). Suositus `PUT`, koska
+validointi pysyy samana kuin POSTissa. (2) Muokkausnäkymä omaan osoitteeseen
+`/recipes/:id/edit` (suositus) vai reseptisivulle tilan avulla.
 
-**Tiedostot:** `Backend/src/app.ts`, `Backend/src/tests/app.test.ts`,
-`Frontend/src/services/recipes.ts`, `Frontend/src/App.tsx` ja uusi
-näkymäkomponentti `Frontend/src/components/`-kansioon, tarvittaessa
-`RecipeCard.tsx` ja CSS.
+**Tiedostot:** `Backend/src/app.ts` (POSTin validointi yhteiseksi
+funktioksi, jotta PUT ja POST tarkistavat samat säännöt),
+`Backend/src/tests/app.test.ts`, `Frontend/src/services/recipes.ts`,
+`Frontend/src/App.tsx`, uusi muokkausnäkymä ja todennäköisesti lisäyksen ja
+muokkauksen yhteinen lomakekomponentti `Frontend/src/components/`-kansioon.
 
-**Opittavat asiat:** reitin parametri `request.params`; `findById`; miksi
-virheellinen ObjectId on eri tilanne kuin puuttuva resepti (400 vs. 404) ja
-miten se tunnistetaan (`mongoose.isValidObjectId` tai `CastError`);
-lataus- ja virhetila yhden reseptin haussa.
+**Opittavat asiat:** `PUT` vs. `PATCH`; `findByIdAndUpdate` ja sen
+`new`/`runValidators`-valinnat; miksi validointi kirjoitetaan kerran;
+lomakkeen esitäyttö (`ingredients`-lista ↔ tekstirivit); miksi virhe ei saa
+tyhjentää lomaketta; `useNavigate` siirtymiseen tallennuksen jälkeen.
 
-**Työaskeleet:** (1) Päätös näkymätavasta (tehty). (2) Avustaja: reitti ja testit
-(200, 404, 400). (3) Avustaja: palvelufunktio ja näkymä lataus- ja
-virhetiloineen. (4) Kokeilu curlilla ja selaimella, myös puhelimen
-leveydellä. (5) Tarkistuskysymykset, commitit, PR ja CI.
+**Työaskeleet:** (1) Päätökset. (2) Avustaja: yhteinen validointi, PUT-reitti
+ja testit (200, 400 ilman muutosta, 404, virheellinen tunniste). (3) Avustaja:
+palvelufunktio, yhteinen lomake ja muokkausnäkymä lataus- ja virhetiloineen.
+(4) Kokeilu curlilla ja selaimella, myös puhelimen leveydellä ja
+palvelinvirheellä. (5) Tarkistuskysymykset, commitit, PR ja CI.
 
-**Hyväksymisehdot:** listasta avattu resepti näyttää kaikki kentät ja
-listaan pääsee takaisin. API palauttaa 200, 404 ja 400 kuvatusti ja ilman
-`_id`:tä ja `__v`:tä. Uudet testit kattavat kaikki kolme tapausta. Backendin
-typecheck, testit ja build sekä frontendin lint ja build menevät läpi
-paikallisesti ja CI:ssä.
+**Hyväksymisehdot:** muokattu resepti näkyy päivitettynä myös sivun
+uudelleenlatauksen jälkeen. Virheellinen syöte tai epäonnistunut tallennus
+näyttää virheen eikä hävitä lomakkeeseen kirjoitettua. API palauttaa 200, 400
+ja 404 kuvatusti ilman `_id`:tä ja `__v`:tä. Uusien reseptien lisäys toimii
+kuten ennen. Backendin typecheck, testit ja build sekä frontendin lint ja
+build menevät läpi paikallisesti ja CI:ssä.
 
-**Commit-ehdotukset:** `feat(recipes): add recipe details endpoint`,
-`feat(frontend): show recipe details`.
+**Commit-ehdotukset:** `refactor(recipes): share recipe validation`,
+`feat(recipes): add recipe update endpoint`, `feat(frontend): edit recipes`.
 
 ## Tehtävälista
 
@@ -166,8 +162,9 @@ tiedostossa `docs/roadmap.md`. Lisää testejä muutosten mukana.
   frontendin haku, POST ja MongoDB-yhteys. Valmiit 16.11.–20.12.2026,
   ks. `docs/progress-log.md`.
 - [x] **10. Pysyvä tallennus.** Valmis 27.12.2026, ks. `docs/progress-log.md`.
-- [ ] **11. Reseptin tarkastelu** (aktiivinen, ks. yllä).
-- [ ] **12–14.** Muokkaus, poisto ja testijulkaisu.
+- [x] **11. Reseptin tarkastelu.** Valmis 27.12.2026, ks. `docs/progress-log.md`.
+- [ ] **12. Reseptin muokkaus** (aktiivinen, ks. yllä).
+- [ ] **13–14.** Poisto ja testijulkaisu.
 - [ ] **15–18.** Rekisteröityminen, kirjautuminen ja JWT, omistajuus
   (15–17 käyttäjä itse) sekä käyttäjätoiminnot frontendissä.
 - [ ] **19–23.** Nimihaku (karsittavissa), Tailwind ja käytettävyys, tuotannon
@@ -192,8 +189,8 @@ Jos 15–17 venyvät, karsi ensin hakua (19) ja ulkoasun viimeistelyä (20),
 
 ## Jatkaminen
 
-**Seuraava toimi:** tehtävä 11. Luo `feat/recipe-details` ajan tasalla olevasta
-mainista ja päätä ensin, näytetäänkö resepti Reactin tilalla vai reitittimellä.
+**Seuraava toimi:** tehtävä 12. Luo `feat/recipe-editing` ajan tasalla olevasta
+mainista ja päätä ensin `PUT`/`PATCH` ja muokkausnäkymän paikka.
 
 Kun tehtävä valmistuu: merkitse se tehtävälistaan, kirjaa numero, päivämäärä,
 ratkaisu, tarkistukset tuloksineen ja jatkokohta tiedostoon
