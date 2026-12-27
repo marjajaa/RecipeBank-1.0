@@ -1,4 +1,5 @@
 import express from 'express'
+import mongoose from 'mongoose'
 import Recipe from './models/recipe.js'
 
 const app = express()
@@ -11,6 +12,27 @@ app.get('/api/health', (request, response) => {
 app.get('/api/recipes', async (request, response) => {
     const recipes = await Recipe.find()
     response.json(recipes)
+})
+
+app.get('/api/recipes/:id', async (request, response) => {
+    const { id } = request.params
+
+    // A MongoDB id is a 24-character hex string. Anything else cannot
+    // belong to any recipe, so it is a malformed request (400), not a
+    // missing recipe (404).
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        response.status(400).json({ error: 'malformed recipe id' })
+        return
+    }
+
+    const recipe = await Recipe.findById(id)
+
+    if (recipe === null) {
+        response.status(404).json({ error: 'recipe not found' })
+        return
+    }
+
+    response.json(recipe)
 })
 
 app.post('/api/recipes', async (request, response) => {
