@@ -18,7 +18,9 @@ toteumalokissa ja AGENTS.md:ssä.
 - [ ] **14. Testijulkaisu.** Dokumentoi asennus, käynnistys ja ympäristömuuttujat
   README:hen. Julkaise käyttäjän pyynnöstä suojattuun testiympäristöön ilman
   oikeaa yksityistä käyttäjädataa. Suosi samaa alkuperää frontendille ja API:lle;
-  kehitysproxy ei itsessään ratkaise tuotantoa.
+  kehitysproxy ei itsessään ratkaise tuotantoa. React Routerin vuoksi palvelimen
+  on palautettava `index.html` frontendin osoitteille (esim. `/recipes/:id`),
+  muuten suora osoite tai uudelleenlataus antaa 404.
 
 ### Käyttäjät ja käyttöoikeudet
 
