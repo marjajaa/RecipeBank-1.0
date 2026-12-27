@@ -1,23 +1,5 @@
 import express from 'express'
-import type { Recipe } from './types/recipe.js'
-import { randomUUID } from 'node:crypto' 
-
-const recipes: Recipe[] = [
-    {
-    id: '1',
-    name: 'Tomaattipasta',
-    ingredients: ['tomaatti', 'pasta'],
-    preparationTime: 10,
-    instructions: 'laita tomaatit ja pastat kulhoon'
-    },
-    {
-    id: '2',
-    name: 'keitto',
-    ingredients: ['tomaatti', 'peruna'],
-    preparationTime: 15,
-    instructions: 'laita tomaatit ja perunat kulhoon'
-    }
-]
+import Recipe from './models/recipe.js'
 
 const app = express()
 app.use(express.json())
@@ -26,11 +8,12 @@ app.get('/api/health', (request, response) => {
     response.json({ status: 'ok' })
 })
 
-app.get('/api/recipes', (request, response) => {
+app.get('/api/recipes', async (request, response) => {
+    const recipes = await Recipe.find()
     response.json(recipes)
 })
 
-app.post('/api/recipes', (request, response) => {
+app.post('/api/recipes', async (request, response) => {
     const { name, ingredients, preparationTime, instructions } = request.body ?? {}
 
     if (typeof name !== 'string' || name.trim() === '') {
@@ -59,17 +42,16 @@ app.post('/api/recipes', (request, response) => {
         return
     }
 
-    const recipe: Recipe = {
-        id: randomUUID(),
+    const recipe = new Recipe({
         name: name.trim(),
         ingredients: ingredients.map((ingredient) => ingredient.trim()),
         preparationTime: preparationTime,
         instructions: instructions.trim(),
-    }
+    })
 
-    recipes.push(recipe)
+    const savedRecipe = await recipe.save()
 
-    response.status(201).json(recipe)
+    response.status(201).json(savedRecipe)
 })
 
 export default app
