@@ -109,7 +109,15 @@ omaa toteutusta varten on tarkoituksellista, ei syy tehdä vaihetta hänen puole
 
 ## Aktiivinen tehtävä: 12 – Reseptin muokkaus
 
-**Tila:** aktivoitu 27.12.2026, ei aloitettu.
+**Tila:** aloitettu 28.12.2026, päätökset tehty. Askel 2 commitoitu
+(`fe17fe1`): `validateRecipe` POSTille ja PUTille, PUT-reitti
+(`returnDocument: 'after'`, `runValidators`), 4 testiä, 15/15 läpi; skeeman
+`required` ei hylkää tyhjää taulukkoa, joten reitin validointi on ainoa este.
+Askel 3 kirjoitettu (avustaja, ei commitoitu): `updateRecipe`, yhteinen
+`RecipeForm` (käyttäjä kokeili lisäyksen ja virheen säilyttävän kentät),
+`RecipeEdit` ja reitti `/recipes/:id/edit`, listan päivitys `App`:ssa,
+Muokkaa-linkki. Lint ja build ok. Odottaa: käyttäjän selainkokeilu,
+tarkistuskysymykset, commit, PR ja CI.
 **Branch:** `feat/recipe-editing` ajan tasalla olevasta mainista.
 
 **Tavoite:** käyttäjä voi muokata reseptiä reseptisivulta avautuvalla,
@@ -121,10 +129,9 @@ virheellinen syöte 400 eikä muuta tallennettua reseptiä, tuntematon tunniste
 **Työnjako:** avustaja kirjoittaa reitin, testit, palvelufunktion ja
 käyttöliittymän; käyttäjä katselmoi ja vastaa tarkistuskysymyksiin.
 
-**Päätettävä alussa:** (1) `PUT` (koko resepti korvataan, lomake lähettää
-kaikki kentät) vai `PATCH` (vain muuttuneet kentät). Suositus `PUT`, koska
-validointi pysyy samana kuin POSTissa. (2) Muokkausnäkymä omaan osoitteeseen
-`/recipes/:id/edit` (suositus) vai reseptisivulle tilan avulla.
+**Päätökset (käyttäjä 28.12.2026):** `PUT`, lomake lähettää kaikki kentät
+ja validointi on sama kuin POSTissa. Muokkausnäkymä omaan osoitteeseen
+`/recipes/:id/edit`.
 
 **Tiedostot:** `Backend/src/app.ts` (POSTin validointi yhteiseksi
 funktioksi, jotta PUT ja POST tarkistavat samat säännöt),
@@ -137,7 +144,7 @@ muokkauksen yhteinen lomakekomponentti `Frontend/src/components/`-kansioon.
 lomakkeen esitäyttö (`ingredients`-lista ↔ tekstirivit); miksi virhe ei saa
 tyhjentää lomaketta; `useNavigate` siirtymiseen tallennuksen jälkeen.
 
-**Työaskeleet:** (1) Päätökset. (2) Avustaja: yhteinen validointi, PUT-reitti
+**Työaskeleet:** (1) Päätökset (tehty). (2) Avustaja: yhteinen validointi, PUT-reitti
 ja testit (200, 400 ilman muutosta, 404, virheellinen tunniste). (3) Avustaja:
 palvelufunktio, yhteinen lomake ja muokkausnäkymä lataus- ja virhetiloineen.
 (4) Kokeilu curlilla ja selaimella, myös puhelimen leveydellä ja
@@ -189,8 +196,8 @@ Jos 15–17 venyvät, karsi ensin hakua (19) ja ulkoasun viimeistelyä (20),
 
 ## Jatkaminen
 
-**Seuraava toimi:** tehtävä 12. Luo `feat/recipe-editing` ajan tasalla olevasta
-mainista ja päätä ensin `PUT`/`PATCH` ja muokkausnäkymän paikka.
+**Seuraava toimi:** tehtävä 12, askel 2 (yhteinen validointi, PUT-reitti ja
+testit) branchissa `feat/recipe-editing`.
 
 Kun tehtävä valmistuu: merkitse se tehtävälistaan, kirjaa numero, päivämäärä,
 ratkaisu, tarkistukset tuloksineen ja jatkokohta tiedostoon
