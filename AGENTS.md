@@ -1,6 +1,6 @@
 # RecipeBank 1.0 – työskentelyohjeet ja eteneminen
 
-Päivitetty 27.12.2026. Ohjaa Codexia, Claude Codea ja muita avustajia.
+Päivitetty 28.12.2026. Ohjaa Codexia, Claude Codea ja muita avustajia.
 Lue tarvittaessa (älä tuo `@`-viittauksella, ettei niitä ladata joka kerta):
 `docs/roadmap.md` (tehtävien 11–23 kuvaukset, uutta tehtävää aktivoitaessa) ja
 `docs/progress-log.md` (toteumaloki ja aiemmat päätökset).
@@ -107,58 +107,48 @@ omaa toteutusta varten on tarkoituksellista, ei syy tehdä vaihetta hänen puole
   teksti) sekä tietokantavaiheessa aikaleimat ja käyttäjävaiheessa omistaja.
   Käyttäjä tallennetaan erikseen. TypeScript ei korvaa ajonaikaista validointia.
 
-## Aktiivinen tehtävä: 12 – Reseptin muokkaus
+## Aktiivinen tehtävä: 13 – Reseptin poisto
 
-**Tila:** aloitettu 28.12.2026, päätökset tehty. Askel 2 commitoitu
-(`fe17fe1`): `validateRecipe` POSTille ja PUTille, PUT-reitti
-(`returnDocument: 'after'`, `runValidators`), 4 testiä, 15/15 läpi; skeeman
-`required` ei hylkää tyhjää taulukkoa, joten reitin validointi on ainoa este.
-Askel 3 kirjoitettu (avustaja, ei commitoitu): `updateRecipe`, yhteinen
-`RecipeForm` (käyttäjä kokeili lisäyksen ja virheen säilyttävän kentät),
-`RecipeEdit` ja reitti `/recipes/:id/edit`, listan päivitys `App`:ssa,
-Muokkaa-linkki. Lint ja build ok. Odottaa: käyttäjän selainkokeilu,
-tarkistuskysymykset, commit, PR ja CI.
-**Branch:** `feat/recipe-editing` ajan tasalla olevasta mainista.
+**Tila:** aktivoitu 28.12.2026, ei aloitettu.
+**Branch:** `feat/recipe-deletion` ajan tasalla olevasta mainista.
 
-**Tavoite:** käyttäjä voi muokata reseptiä reseptisivulta avautuvalla,
-valmiiksi täytetyllä lomakkeella. Backendiin `PUT /api/recipes/:id`:
-onnistunut päivitys 200 ja päivitetty resepti (`updatedAt` muuttuu),
-virheellinen syöte 400 eikä muuta tallennettua reseptiä, tuntematon tunniste
-404 ja virheellinen tunniste 400 kuten GET-reitissä.
+**Tavoite:** käyttäjä voi poistaa reseptin reseptisivulta vahvistuksen
+jälkeen. Backendiin `DELETE /api/recipes/:id`: onnistunut poisto 204 ilman
+runkoa, tuntematon tunniste 404 ja virheellinen tunniste 400 kuten muissa
+reiteissä. Poiston jälkeen siirrytään listaan, josta resepti on poistunut.
 
 **Työnjako:** avustaja kirjoittaa reitin, testit, palvelufunktion ja
 käyttöliittymän; käyttäjä katselmoi ja vastaa tarkistuskysymyksiin.
 
-**Päätökset (käyttäjä 28.12.2026):** `PUT`, lomake lähettää kaikki kentät
-ja validointi on sama kuin POSTissa. Muokkausnäkymä omaan osoitteeseen
-`/recipes/:id/edit`.
+**Päätettävä alussa:** vahvistustapa. (a) Selaimen oma `window.confirm`:
+yksinkertainen ja toimii puhelimella, ulkoasua ei voi muokata; (b) oma
+vahvistus sivulla (esim. "Poista"-napin jälkeen "Vahvista poisto" ja
+"Peruuta"). Suositus (a) nyt; (b) on mahdollinen tehtävässä 20.
 
-**Tiedostot:** `Backend/src/app.ts` (POSTin validointi yhteiseksi
-funktioksi, jotta PUT ja POST tarkistavat samat säännöt),
-`Backend/src/tests/app.test.ts`, `Frontend/src/services/recipes.ts`,
-`Frontend/src/App.tsx`, uusi muokkausnäkymä ja todennäköisesti lisäyksen ja
-muokkauksen yhteinen lomakekomponentti `Frontend/src/components/`-kansioon.
+**Tiedostot:** `Backend/src/app.ts`, `Backend/src/tests/app.test.ts`,
+`Frontend/src/services/recipes.ts`, `Frontend/src/components/RecipeDetails.tsx`
+ja `Frontend/src/App.tsx` (resepti pois listasta).
 
-**Opittavat asiat:** `PUT` vs. `PATCH`; `findByIdAndUpdate` ja sen
-`new`/`runValidators`-valinnat; miksi validointi kirjoitetaan kerran;
-lomakkeen esitäyttö (`ingredients`-lista ↔ tekstirivit); miksi virhe ei saa
-tyhjentää lomaketta; `useNavigate` siirtymiseen tallennuksen jälkeen.
+**Opittavat asiat:** `findByIdAndDelete`; vastauskoodi 204 (ei runkoa) ja
+miksi `response.json()` ei käy sille; peruuttamattoman toiminnon vahvistus;
+listan tilan päivitys `filter`illä; poisto kesken latauksen tai virheen
+sattuessa (resepti ei saa kadota listasta, jos poisto epäonnistui).
 
-**Työaskeleet:** (1) Päätökset (tehty). (2) Avustaja: yhteinen validointi, PUT-reitti
-ja testit (200, 400 ilman muutosta, 404, virheellinen tunniste). (3) Avustaja:
-palvelufunktio, yhteinen lomake ja muokkausnäkymä lataus- ja virhetiloineen.
-(4) Kokeilu curlilla ja selaimella, myös puhelimen leveydellä ja
-palvelinvirheellä. (5) Tarkistuskysymykset, commitit, PR ja CI.
+**Työaskeleet:** (1) Päätös vahvistustavasta. (2) Avustaja: DELETE-reitti ja
+testit (luonti–poisto–haku-ketju, muut reseptit säilyvät, 404, 400).
+(3) Avustaja: palvelufunktio, poistonappi vahvistuksineen, siirtyminen ja
+listan päivitys, virheviesti. (4) Kokeilu selaimella, myös puhelimen
+leveydellä ja palvelinvirheellä. (5) Tarkistuskysymykset, commitit, PR ja CI.
 
-**Hyväksymisehdot:** muokattu resepti näkyy päivitettynä myös sivun
-uudelleenlatauksen jälkeen. Virheellinen syöte tai epäonnistunut tallennus
-näyttää virheen eikä hävitä lomakkeeseen kirjoitettua. API palauttaa 200, 400
-ja 404 kuvatusti ilman `_id`:tä ja `__v`:tä. Uusien reseptien lisäys toimii
-kuten ennen. Backendin typecheck, testit ja build sekä frontendin lint ja
-build menevät läpi paikallisesti ja CI:ssä.
+**Hyväksymisehdot:** vahvistettu poisto poistaa reseptin pysyvästi (ei näy
+uudelleenlatauksen jälkeen), peruttu vahvistus ei poista mitään. Muut
+reseptit säilyvät. Epäonnistunut poisto näyttää virheen eikä poista reseptiä
+listasta. API palauttaa 204, 404 ja 400 kuvatusti. Backendin typecheck,
+testit ja build sekä frontendin lint ja build menevät läpi paikallisesti ja
+CI:ssä.
 
-**Commit-ehdotukset:** `refactor(recipes): share recipe validation`,
-`feat(recipes): add recipe update endpoint`, `feat(frontend): edit recipes`.
+**Commit-ehdotukset:** `feat(recipes): add recipe delete endpoint`,
+`feat(frontend): delete recipes`.
 
 ## Tehtävälista
 
@@ -170,8 +160,9 @@ tiedostossa `docs/roadmap.md`. Lisää testejä muutosten mukana.
   ks. `docs/progress-log.md`.
 - [x] **10. Pysyvä tallennus.** Valmis 27.12.2026, ks. `docs/progress-log.md`.
 - [x] **11. Reseptin tarkastelu.** Valmis 27.12.2026, ks. `docs/progress-log.md`.
-- [ ] **12. Reseptin muokkaus** (aktiivinen, ks. yllä).
-- [ ] **13–14.** Poisto ja testijulkaisu.
+- [x] **12. Reseptin muokkaus.** Valmis 28.12.2026, ks. `docs/progress-log.md`.
+- [ ] **13. Reseptin poisto** (aktiivinen, ks. yllä).
+- [ ] **14. Testijulkaisu.**
 - [ ] **15–18.** Rekisteröityminen, kirjautuminen ja JWT, omistajuus
   (15–17 käyttäjä itse) sekä käyttäjätoiminnot frontendissä.
 - [ ] **19–23.** Nimihaku (karsittavissa), Tailwind ja käytettävyys, tuotannon
@@ -196,8 +187,8 @@ Jos 15–17 venyvät, karsi ensin hakua (19) ja ulkoasun viimeistelyä (20),
 
 ## Jatkaminen
 
-**Seuraava toimi:** tehtävä 12, askel 2 (yhteinen validointi, PUT-reitti ja
-testit) branchissa `feat/recipe-editing`.
+**Seuraava toimi:** tehtävä 13. Luo `feat/recipe-deletion` ajan tasalla olevasta
+mainista ja päätä ensin vahvistustapa.
 
 Kun tehtävä valmistuu: merkitse se tehtävälistaan, kirjaa numero, päivämäärä,
 ratkaisu, tarkistukset tuloksineen ja jatkokohta tiedostoon
