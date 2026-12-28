@@ -60,6 +60,7 @@ function RecipeDetails() {
       {recipe && (
         <article>
           <h2>{recipe.name}</h2>
+          <Link to={`/recipes/${recipe.id}/edit`}>Muokkaa</Link>
           <p>Valmistusaika: {recipe.preparationTime} minuuttia</p>
 
           <h3>Ainekset</h3>

@@ -47,4 +47,22 @@ export const createRecipe = async (
 
 }
 
+// PUT replaces the whole recipe, so every field is sent.
+export const updateRecipe = async (
+  id: string,
+  updatedRecipe: Omit<Recipe, 'id'>
+): Promise<Recipe> => {
+  const response = await fetch(`/api/recipes/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updatedRecipe),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Error. Status ${response.status}`)
+  }
+
+  return await response.json()
+}
+
 export default getRecipes
