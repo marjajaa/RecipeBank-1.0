@@ -182,3 +182,74 @@ describe('POST /api/recipes', () => {
         expect(response.body).toHaveProperty('error')
     })
 })
+
+describe('PUT /api/recipes/:id', () => {
+    const originalRecipe = {
+        name: 'Pannukakku',
+        ingredients: ['maito', 'jauhot'],
+        preparationTime: 30,
+        instructions: 'Sekoita ja paista.',
+    }
+
+    const updatedRecipe = {
+        name: 'Uunipannukakku',
+        ingredients: ['maito', 'jauhot', 'muna'],
+        preparationTime: 45,
+        instructions: 'Sekoita.\nPaista uunissa.',
+    }
+
+    test('updates the recipe and returns it', async () => {
+        const recipe = await Recipe.create(originalRecipe)
+
+        const response = await request(app)
+            .put(`/api/recipes/${recipe.id}`)
+            .send({ ...updatedRecipe, name: '  Uunipannukakku  ', id: 'hack' })
+
+        expect(response.statusCode).toBe(200)
+        expect(response.body).toMatchObject({ ...updatedRecipe, id: recipe.id })
+        expect(response.body).not.toHaveProperty('_id')
+        expect(response.body).not.toHaveProperty('__v')
+        expect(new Date(response.body.updatedAt).getTime())
+            .toBeGreaterThan(recipe.updatedAt.getTime())
+
+        const savedRecipe = await Recipe.findById(recipe.id)
+        expect(savedRecipe?.name).toBe('Uunipannukakku')
+        expect(savedRecipe?.ingredients).toEqual(['maito', 'jauhot', 'muna'])
+    })
+
+    test('rejects invalid input and keeps the saved recipe unchanged', async () => {
+        const recipe = await Recipe.create(originalRecipe)
+
+        const response = await request(app)
+            .put(`/api/recipes/${recipe.id}`)
+            .send({ ...updatedRecipe, ingredients: [] })
+
+        expect(response.statusCode).toBe(400)
+        expect(response.body).toHaveProperty('error')
+
+        const savedRecipe = await Recipe.findById(recipe.id)
+        expect(savedRecipe?.name).toBe('Pannukakku')
+        expect(savedRecipe?.ingredients).toEqual(['maito', 'jauhot'])
+    })
+
+    test('returns 404 for a well-formed id that does not exist', async () => {
+        const unknownId = new mongoose.Types.ObjectId().toString()
+
+        const response = await request(app)
+            .put(`/api/recipes/${unknownId}`)
+            .send(updatedRecipe)
+
+        expect(response.statusCode).toBe(404)
+        expect(response.body).toHaveProperty('error')
+        expect(await Recipe.countDocuments()).toBe(0)
+    })
+
+    test('returns 400 for a malformed id', async () => {
+        const response = await request(app)
+            .put('/api/recipes/not-an-id')
+            .send(updatedRecipe)
+
+        expect(response.statusCode).toBe(400)
+        expect(response.body).toHaveProperty('error')
+    })
+})
