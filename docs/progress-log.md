@@ -290,3 +290,30 @@ tarkistustulokset eivät koske uutta.
   (`RecipeDetails`); lukitustiedosto takaa samat versiot (`npm ci`).
   Tehtävään 14 kirjattu `index.html`-paluu frontendin osoitteille.
   Tehtävä 12 aktivoitu, ei aloitettu.
+
+- 28.12.2026: Tehtävä 11 suljettu PR:ssä 20 (dokumentit). Tehtävä 12 valmis
+  ja yhdistetty PR:ssä 21: https://github.com/marjajaa/RecipeBank-1.0/pull/21 .
+  Käyttäjän päätökset: `PUT` (koko resepti, sama validointi kuin POSTissa) ja
+  oma osoite `/recipes/:id/edit`. Avustaja kirjoitti kaiken, käyttäjä
+  katselmoi. Backend: POSTin tarkistukset yhteiseen `validateRecipe`-funktioon
+  (palauttaa `{ error }` tai trimmatun `{ recipe }`, vain neljä kenttää);
+  `PUT /api/recipes/:id` (virheellinen tunniste 400, syöte 400,
+  `findByIdAndUpdate` + `returnDocument: 'after'` ja `runValidators: true`,
+  `null` → 404); neljä testiä, yhteensä 15. Havainto: skeeman `required` ei
+  hylkää tyhjää taulukkoa (Mongoosen taulukon oletus on `[]`), joten reitin
+  validointi on ainoa este tyhjille aineksille. Frontend: `updateRecipe`
+  (kaikki virheet heitetään); lisäyslomake siirretty yhteiseksi
+  `RecipeForm`-komponentiksi (`initialRecipe`, `onSubmit`, `resetAfterSubmit`;
+  virhe ei koske kenttiin); `RecipeEdit` (haku kuten `RecipeDetails`, lomake
+  vasta haun jälkeen, `useNavigate` tallennuksen jälkeen); `App` vaihtaa
+  päivitetyn reseptin listaan `map`illa; Muokkaa-linkki. Hakulogiikan toisto
+  `RecipeDetails`/`RecipeEdit` jätetty tarkoituksella. Tarkistukset:
+  typecheck, 15/15 ja build; PUTin validoinnin ohitus kaatoi 400-testin
+  (200); lint ja build; käyttäjä kokeili selaimessa lisäyksen, virheen
+  säilyttämät kentät, esitäytön, listan päivittymisen, uudelleenlatauksen ja
+  muokkauksen virheen; CI vihreä (backend 15/15). Curl-kokeilu PUTille
+  jätettiin tekemättä, jottei kehityskantaan jäisi testiresepti ilman
+  poistoreittiä. Kerrattavaa: validointi yhdessä paikassa estää sääntöjen
+  eriytymisen; ilman `returnDocument: 'after'` vastaus olisi vanha resepti;
+  `useState`-alkuarvo luetaan vain kerran; kentät tyhjennetään vasta
+  onnistuneen tallennuksen jälkeen. Tehtävä 13 aktivoitu, ei aloitettu.
