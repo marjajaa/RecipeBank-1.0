@@ -5,6 +5,50 @@ import Recipe from './models/recipe.js'
 const app = express()
 app.use(express.json())
 
+type RecipeInput = {
+    name: string
+    ingredients: string[]
+    preparationTime: number
+    instructions: string
+}
+
+// Checks a recipe sent by the client and returns either an error message
+// or the cleaned recipe (text trimmed). POST and PUT use the same rules.
+const validateRecipe = (body: unknown): { error: string } | { recipe: RecipeInput } => {
+    const { name, ingredients, preparationTime, instructions } = (body ?? {}) as Record<string, unknown>
+
+    if (typeof name !== 'string' || name.trim() === '') {
+        return { error: 'name is required' }
+    }
+
+    if (
+        !Array.isArray(ingredients) ||
+        ingredients.length === 0 ||
+        !ingredients.every(
+            (ingredient) => typeof ingredient === 'string' && ingredient.trim() !== ''
+        )
+    ) {
+        return { error: 'there has to be at least one ingredient' }
+    }
+
+    if (typeof preparationTime !== 'number' || !Number.isInteger(preparationTime) || preparationTime <= 0) {
+        return { error: 'preparation time has to be a positive integer' }
+    }
+
+    if (typeof instructions !== 'string' || instructions.trim() === '') {
+        return { error: 'instructions are required' }
+    }
+
+    return {
+        recipe: {
+            name: name.trim(),
+            ingredients: ingredients.map((ingredient: string) => ingredient.trim()),
+            preparationTime,
+            instructions: instructions.trim(),
+        },
+    }
+}
+
 app.get('/api/health', (request, response) => {
     response.json({ status: 'ok' })
 })
@@ -36,44 +80,47 @@ app.get('/api/recipes/:id', async (request, response) => {
 })
 
 app.post('/api/recipes', async (request, response) => {
-    const { name, ingredients, preparationTime, instructions } = request.body ?? {}
+    const result = validateRecipe(request.body)
 
-    if (typeof name !== 'string' || name.trim() === '') {
-        response.status(400).json({ error: 'name is required'})
+    if ('error' in result) {
+        response.status(400).json({ error: result.error })
         return
     }
 
-    if (
-        !Array.isArray(ingredients) ||
-        ingredients.length === 0 ||
-        !ingredients.every(
-            (ingredient) => typeof ingredient === 'string' && ingredient.trim() !== ''
-        )
-    ) {
-        response.status(400).json({ error: 'there has to be at least one ingredient'})
-        return
-    }
-
-    if (!Number.isInteger(preparationTime) || preparationTime <= 0) {
-        response.status(400).json({ error: 'preparation time has to be a positive integer'})
-        return
-    }
-
-    if (typeof instructions !== 'string' || instructions.trim() === '') {
-        response.status(400).json({ error: 'instructions are required'})
-        return
-    }
-
-    const recipe = new Recipe({
-        name: name.trim(),
-        ingredients: ingredients.map((ingredient) => ingredient.trim()),
-        preparationTime: preparationTime,
-        instructions: instructions.trim(),
-    })
-
+    const recipe = new Recipe(result.recipe)
     const savedRecipe = await recipe.save()
 
     response.status(201).json(savedRecipe)
+})
+
+app.put('/api/recipes/:id', async (request, response) => {
+    const { id } = request.params
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        response.status(400).json({ error: 'malformed recipe id' })
+        return
+    }
+
+    const result = validateRecipe(request.body)
+
+    if ('error' in result) {
+        response.status(400).json({ error: result.error })
+        return
+    }
+
+    // returnDocument: 'after' returns the recipe as it is after the update.
+    // runValidators: true makes the schema rules apply to updates too.
+    const updatedRecipe = await Recipe.findByIdAndUpdate(id, result.recipe, {
+        returnDocument: 'after',
+        runValidators: true,
+    })
+
+    if (updatedRecipe === null) {
+        response.status(404).json({ error: 'recipe not found' })
+        return
+    }
+
+    response.json(updatedRecipe)
 })
 
 export default app
